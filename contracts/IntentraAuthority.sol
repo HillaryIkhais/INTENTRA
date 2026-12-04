@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+interface IERC721 {
+    function balanceOf(address owner) external view returns (uint256);
+    function ownerOf(uint256 tokenId) external view returns (address);
+}
+
 /**
  * @title IntentraAuthority
  * @dev Recursive non-escalating authority for AI agents on BNB Chain.
@@ -19,9 +24,6 @@ pragma solidity ^0.8.20;
  * INTENTRA prevents this at the contract boundary, recursively.
  */
 contract IntentraAuthority {
-    // -----------------------------------------------------------------------
-    // Errors
-    // -----------------------------------------------------------------------
     error UnauthorizedSigner();
     error UnauthorizedDelegate();
     error AuthorityEscalation();
@@ -101,8 +103,6 @@ contract IntentraAuthority {
 
     // Agent ID integration
     address public agentIdNFT; // ERC-721 contract address
-    mapping(uint256 => bool) public agentIdHolders; // tokenId => holds valid Agent ID
-    mapping(address => uint256[]) public agentIdTokens; // agent address => owned token IDs
 
     // -----------------------------------------------------------------------
     // Events
@@ -274,6 +274,7 @@ contract IntentraAuthority {
         require(parent.agent == msg.sender, "UNAUTHORIZED: only parent agent can delegate");
         require(parent.canDelegate, "UNAUTHORIZED: parent cannot delegate");
         require(parent.depth < MAX_DEPTH - 1, "DEPTH: max depth exceeded");
+        require(_checkUsable(parentId), "REVOKED_LINEAGE: parent capability is not usable");
 
         _validateAttenuation(
             parent,
@@ -340,6 +341,7 @@ contract IntentraAuthority {
             executedRequests[requestId] == 0,
             "REPLAY: request_id already used"
         );
+        require(_checkUsable(capabilityId), "REVOKED_LINEAGE: capability is not usable");
 
         _authorizeAction(cap, "transfer", "NATIVE", amount, recipient);
 
@@ -369,8 +371,11 @@ contract IntentraAuthority {
 
         emit Execute(executionId, capabilityId, cap.agent, recipient, amount, requestId);
 
-        // In a real BNB Chain deployment, this would be a transfer + callback.
-        // For the hackathon demo, we mark completed immediately.
+        // Execute real BNB transfer to recipient
+        (bool sent,) = recipient.call{value: amount}("");
+        require(sent, "TRANSFER_FAILED: BNB transfer to recipient failed");
+
+        // Mark execution completed via settlement
         _settle(executionId, true);
 
         return executionId;
@@ -431,21 +436,22 @@ contract IntentraAuthority {
     // Agent ID integration
     // -----------------------------------------------------------------------
     /**
-     * @dev Check whether an address holds at least one valid Agent ID token.
-     * In the live integration, this calls the Agent ID ERC-721 balanceOf.
+     * @dev Check whether an address holds at least one valid Agent ID token
+     * by querying the official Agent ID ERC-721 contract's balanceOf.
      */
     function isAgentIDHolder(address agent) external view returns (bool) {
-        uint256[] memory tokens = agentIdTokens[agent];
-        return tokens.length > 0;
+        if (agentIdNFT == address(0)) return false;
+        return IERC721(agentIdNFT).balanceOf(agent) > 0;
     }
 
     /**
-     * @dev Register that an address holds an Agent ID token (called by the
-     * Agent ID contract or an admin during setup).
+     * @dev Verify that an address holds a valid Agent ID token by checking
+     * the official ERC-721 contract. No local registration needed — the
+     * Agent ID contract is the source of truth.
      */
-    function registerAgentIDToken(address agent, uint256 tokenId) external onlyOwner {
-        agentIdHolders[tokenId] = true;
-        agentIdTokens[agent].push(tokenId);
+    function verifyAgentID(address agent) external view returns (bool) {
+        if (agentIdNFT == address(0)) return false;
+        return IERC721(agentIdNFT).balanceOf(agent) > 0;
     }
 
     // -----------------------------------------------------------------------
