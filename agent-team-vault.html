@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTENTRA — Agent Team Vault</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b0c10;
+      color: #e8eaed;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 24px;
+    }
+    header {
+      border-bottom: 1px solid #272830;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 18px;
+      color: #22d3ee;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: #94a3b8; font-weight: 400; }
+    h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; color: #e8eaed; }
+    .subtitle { font-size: 12px; color: #94a3b8; }
+    .card {
+      background: #14151b;
+      border: 1px solid #272830;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #e8eaed;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: #1c1d24;
+      border: 1px solid #272830;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .stat-value.safe { color: #4ade80; }
+    .stat-value.warning { color: #fbbf24; }
+    .stat-value.danger { color: #f87171; }
+    .tree {
+      background: #1c1d24;
+      border: 1px solid #272830;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .tree-node {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .tree-node.owner { background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3); }
+    .tree-node.child { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .tree-node.blocked { background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); }
+    .tree-node.revoked { background: rgba(88, 88, 96, 0.2); border: 1px solid rgba(88, 88, 96, 0.3); opacity: 0.6; }
+    .node-info { flex: 1; }
+    .node-name { font-weight: 700; font-size: 14px; }
+    .node-budget { font-family: ui-monospace; font-size: 13px; color: #94a3b8; }
+    .node-status {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .status-active { background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
+    .status-blocked { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+    .status-revoked { background: rgba(88, 88, 96, 0.2); color: #94a3b8; border: 1px solid rgba(88, 88, 96, 0.3); }
+    .connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .connector::before {
+      content: '';
+      width: 1px;
+      height: 24px;
+      background: #272830;
+    }
+    .connector::after {
+      content: '';
+      width: 1px;
+      height: 24px;
+      background: #272830;
+    }
+    .demo-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn {
+      background: #14151b;
+      border: 1px solid #272830;
+      color: #e8eaed;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1c1d24; }
+    .btn.primary { background: #22d3ee; color: #000; border-color: #22d3ee; }
+    .btn.primary:hover { background: #4ade80; }
+    .btn.danger { background: rgba(248, 113, 113, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
+    .btn.danger:hover { background: rgba(248, 113, 113, 0.3); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .evidence {
+      background: #14151b;
+      border: 1px solid #272830;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 20px;
+      font-size: 12px;
+      color: #94a3b8;
+      font-family: ui-monospace;
+    }
+    .evidence h3 {
+      font-size: 13px;
+      color: #e8eaed;
+      margin-bottom: 8px;
+    }
+    .evidence pre {
+      background: #0b0c10;
+      border: 1px solid #272830;
+      border-radius: 6px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .hint {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #94a3b8;
+      border-top: 1px solid #272830;
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">INTENTRA<span> · Agent Team Vault</span></div>
+  </header>
+
+  <h1>Recursive financial authority for AI agents</h1>
+  <p class="subtitle">Give your AI agents a shared budget. Let them delegate work. Never let them promise the same money twice.</p>
+
+  <div class="card">
+    <h2><span class="icon">💰</span>Vault Budget</h2>
+    <div class="grid">
+      <div class="stat">
+        <div class="stat-label">Vault budget</div>
+        <div class="stat-value safe">$100.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Available authority</div>
+        <div class="stat-value warning">$25.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Allocated</div>
+        <div class="stat-value warning">$60.00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Spent</div>
+        <div class="stat-value danger">$15.00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🌳</span>Delegation tree</h2>
+    <div class="tree">
+      <div class="tree-node owner">
+        <div class="node-info">
+          <div class="node-name">Owner</div>
+          <div class="node-budget">$100.00 · root authority</div>
+        </div>
+        <span class="node-status status-active">ACTIVE</span>
+      </div>
+      <div class="connector"></div>
+      <div class="tree-node child">
+        <div class="node-info">
+          <div class="node-name">Research agent (Agent A)</div>
+          <div class="node-budget">$60.00 · delegated from Owner</div>
+        </div>
+        <span class="node-status status-active">ACTIVE</span>
+      </div>
+      <div class="connector"></div>
+      <div class="tree-node child">
+        <div class="node-info">
+          <div class="node-name">Execution agent (Agent B)</div>
+          <div class="node-budget">$40.00 · delegated from A</div>
+        </div>
+        <span class="node-status status-active">ACTIVE</span>
+      </div>
+      <div class="connector"></div>
+      <div class="tree-node child blocked">
+        <div class="node-info">
+          <div class="node-name">Analysis agent (Agent C)</div>
+          <div class="node-budget">$20.00 · delegated from B</div>
+        </div>
+        <span class="node-status status-blocked">BLOCKED</span>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#94a3b8;margin-top:12px">
+      Agent C is blocked because Agent B has already reserved $20.00 for it. If Agent B tries to spend more than its remaining $20.00, the transaction is reverted.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🛡️</span>Double-commitment proof</h2>
+    <div class="demo-actions">
+      <button class="btn primary" onclick="runDemo()">Run safety demonstration</button>
+      <button class="btn danger" onclick="revokeRoot()">Revoke root authority</button>
+    </div>
+    <div id="demo-output" style="margin-top:16px"></div>
+  </div>
+
+  <div class="evidence">
+    <h3>Onchain evidence</h3>
+    <pre>grant_root(owner, agent_a, 100.00) → tx: 0x...
+delegate(agent_a, agent_b, 60.00) → tx: 0x...
+delegate(agent_b, agent_c, 20.00) → tx: 0x...
+execute(agent_a, 40.00) → REVERTED — BUDGET_RESERVATION (60.00 already allocated to agent_b)
+execute(agent_b, 200.00) → REVERTED — exceeds headroom
+revoke(owner, agent_a) → tx: 0x...
+execute(agent_b, 50.00) → REVERTED — lineage walk finds revoked root</pre>
+  </div>
+
+  <div class="hint">
+    This is a product-demo interface for the Binance Agent ID hackathon (closes Dec 9, 9:00am WAT).
+    The values shown illustrate the product interface; they are not claimed as a live INTENTRA deployment.
+    The Solidity contract in <code>contracts/IntentraAuthority.sol</code> implements the same recursive
+    authority invariant with 20 passing Hardhat tests covering attenuation, double-commitment prevention,
+    replay protection, and transitive revocation.
+  </div>
+
+  <script>
+    async function runDemo() {
+      const output = document.getElementById('demo-output');
+      output.innerHTML = '';
+
+      const steps = [
+        { msg: 'Step 1: Owner grants root authority of $100 to Agent A', delay: 500 },
+        { msg: 'Step 2: Agent A delegates $60 to Agent B (headroom: $40)', delay: 1000 },
+        { msg: 'Step 3: Agent B delegates $20 to Agent C (headroom: $40)', delay: 1500 },
+        { msg: 'Step 4: Agent A attempts to spend $50 — REVERTED', delay: 2000 },
+        { msg: '  Reason: $60 already reserved for Agent B; headroom is $40', delay: 2000 },
+        { msg: 'Step 5: Agent B attempts to spend $25 — REVERTED', delay: 2500 },
+        { msg: '  Reason: $20 already reserved for Agent C; headroom is $20', delay: 2500 },
+        { msg: 'Step 6: Valid spends proceed within headroom', delay: 3000 },
+        { msg: '  A spends $40, B spends $20, C spends $20 — all within limits', delay: 3000 },
+      ];
+
+      for (const step of steps) {
+        await new Promise(r => setTimeout(r, step.delay));
+        const div = document.createElement('div');
+        div.style.padding = '8px 0';
+        div.style.borderBottom = '1px solid #272830';
+        div.style.color = step.msg.includes('REVERTED') ? '#f87171' : '#e8eaed';
+        div.style.fontFamily = 'ui-monospace, monospace';
+        div.style.fontSize = '13px';
+        div.textContent = step.msg;
+        output.appendChild(div);
+        output.scrollTop = output.scrollHeight;
+      }
+    }
+
+    function revokeRoot() {
+      const nodes = document.querySelectorAll('.tree-node');
+      nodes.forEach((node, i) => {
+        if (i > 0) {
+          node.classList.add('revoked');
+          node.classList.remove('owner', 'child', 'blocked');
+          const status = node.querySelector('.node-status');
+          status.textContent = 'REVOKED';
+          status.className = 'node-status status-revoked';
+        }
+      });
+      alert('Root revoked — all descendant capabilities are now invalid. Agents B and C cannot execute.');
+    }
+  </script>
+</body>
+</html>
