@@ -1,0 +1,120 @@
+{
+  "base": "recording",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "timeline": [
+    {
+      "index": 0,
+      "atMs": 201,
+      "endMs": 22963,
+      "say": "You gave an AI agent team a hundred dollars. Agent A delegated sixty to Agent B. Now Agent A tries to spend fifty of it."
+    },
+    {
+      "index": 1,
+      "atMs": 22963,
+      "endMs": 35009,
+      "say": "That budget is not free money. Sixty of it is already reserved for Agent B, and twenty of B's is reserved for Agent C."
+    },
+    {
+      "index": 2,
+      "atMs": 35009,
+      "endMs": 48924,
+      "say": "So Agent A tries to spend. Watch what the contract does."
+    },
+    {
+      "index": 3,
+      "atMs": 48924,
+      "endMs": 66087,
+      "say": "Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract, not by a policy document."
+    },
+    {
+      "index": 4,
+      "atMs": 66087,
+      "endMs": 79519,
+      "say": "Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper."
+    },
+    {
+      "index": 5,
+      "atMs": 79519,
+      "endMs": 93068,
+      "say": "Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash."
+    },
+    {
+      "index": 6,
+      "atMs": 93068,
+      "endMs": 106739,
+      "say": "Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree."
+    },
+    {
+      "index": 7,
+      "atMs": 106739,
+      "endMs": 122765,
+      "say": "Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone."
+    },
+    {
+      "index": 8,
+      "atMs": 122765,
+      "endMs": 134837,
+      "say": "Agent autonomy should be delegable. Financial authority should never be expandable."
+    }
+  ],
+  "durationMs": 134837,
+  "scenes": [
+    {
+      "index": 0,
+      "atMs": 201,
+      "endMs": 22963,
+      "say": "You gave an AI agent team a hundred dollars. Agent A delegated sixty to Agent B. Now Agent A tries to spend fifty of it."
+    },
+    {
+      "index": 1,
+      "atMs": 22963,
+      "endMs": 35009,
+      "say": "That budget is not free money. Sixty of it is already reserved for Agent B, and twenty of B's is reserved for Agent C."
+    },
+    {
+      "index": 2,
+      "atMs": 35009,
+      "endMs": 48924,
+      "say": "So Agent A tries to spend. Watch what the contract does."
+    },
+    {
+      "index": 3,
+      "atMs": 48924,
+      "endMs": 66087,
+      "say": "Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract, not by a policy document."
+    },
+    {
+      "index": 4,
+      "atMs": 66087,
+      "endMs": 79519,
+      "say": "Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper."
+    },
+    {
+      "index": 5,
+      "atMs": 79519,
+      "endMs": 93068,
+      "say": "Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash."
+    },
+    {
+      "index": 6,
+      "atMs": 93068,
+      "endMs": 106739,
+      "say": "Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree."
+    },
+    {
+      "index": 7,
+      "atMs": 106739,
+      "endMs": 122765,
+      "say": "Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone."
+    },
+    {
+      "index": 8,
+      "atMs": 122765,
+      "endMs": 134837,
+      "say": "Agent autonomy should be delegable. Financial authority should never be expandable."
+    }
+  ]
+}

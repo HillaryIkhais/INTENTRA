@@ -3,18 +3,75 @@ const { expect } = require("chai");
 const assert = require("assert");
 
 describe("IntentraAuthority", function () {
-  let intentra, owner, agentA, agentB, agentC, attacker;
+  let intentra, agentIdMock, owner, agentA, agentB, agentC, agentD, attacker;
 
   beforeEach(async function () {
-    [owner, agentA, agentB, agentC, attacker] = await ethers.getSigners();
+    [owner, agentA, agentB, agentC, agentD, attacker] = await ethers.getSigners();
+
+    // The Agent ID registry is the source of truth for identity. In
+    // production this is the SPACE ID Agent ID ERC-721 on BNB Chain; in
+    // tests it is a local stand-in with the same interface.
+    const AgentIdMock = await ethers.getContractFactory("LocalAgentIdMock");
+    agentIdMock = await AgentIdMock.deploy();
+    await agentIdMock.waitForDeployment();
+
+    // A, B, C and D hold an Agent ID. `attacker` deliberately does NOT, so the
+    // identity gate can be tested against a real address.
+    for (const agent of [agentA, agentB, agentC, agentD]) {
+      await (await agentIdMock.mint(agent.address)).wait();
+    }
 
     const IntentraAuthority = await ethers.getContractFactory("IntentraAuthority");
-    intentra = await IntentraAuthority.deploy(owner.address);
+    intentra = await IntentraAuthority.deploy(await agentIdMock.getAddress());
     await intentra.waitForDeployment();
 
     // Fund the vault so grantRoot's vault check passes in tests
     await intentra.deposit({ value: ethers.parseEther("100") });
   });
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  /** Grant a root to `agent` and return its capability id. */
+  async function grantRootTo(agent, maxTotal = 1000, maxPerAction = 400) {
+    const tx = await intentra.grantRoot(
+      agent.address, maxTotal, maxPerAction,
+      ["transfer"], ["NATIVE"], [],
+      [], true, 0
+    );
+    const receipt = await tx.wait();
+    const grantEvent = receipt.logs.find((log) => {
+      try {
+        const parsed = intentra.interface.parseLog(log);
+        return parsed && parsed.name === "Grant";
+      } catch (e) { return false; }
+    });
+    return intentra.interface.parseLog(grantEvent).args.capabilityId;
+  }
+
+  /** Delegate from `parent` to `child` and return the new capability id. */
+  async function delegateTo(parentId, child, maxTotal = 400, maxPerAction = 400, signer = null) {
+    const from = signer || intentra;
+    const tx = await from.delegate(
+      parentId, child.address, maxTotal, maxPerAction,
+      ["transfer"], ["NATIVE"], [],
+      [], true, 0
+    );
+    const receipt = await tx.wait();
+    const delegateEvent = receipt.logs.find((log) => {
+      try {
+        const parsed = intentra.interface.parseLog(log);
+        return parsed && parsed.name === "Delegate";
+      } catch (e) { return false; }
+    });
+    return intentra.interface.parseLog(delegateEvent).args.capabilityId;
+  }
+
+  /** The child accepts the delegation proposed to it. */
+  async function accept(childId, child) {
+    await (await intentra.connect(child).acceptDelegation(childId)).wait();
+  }
 
   describe("grantRoot", function () {
     it("only owner can grant root", async function () {
@@ -37,7 +94,7 @@ describe("IntentraAuthority", function () {
       const grantEvent = receipt.logs.find((log) => {
         try {
           const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
+        return parsed && parsed.name === "Grant";
         } catch (e) { return false; }
       });
       const parsed = intentra.interface.parseLog(grantEvent);
@@ -48,6 +105,7 @@ describe("IntentraAuthority", function () {
       assert.equal(cap[5], 1000); // maxTotal
       assert.equal(cap[6], 400); // maxPerAction
       assert.equal(cap[11], false); // revoked
+      assert.equal(cap[12], true); // accepted — a root is granted, not proposed
     });
 
     it("rejects zero maxTotal", async function () {
@@ -59,26 +117,58 @@ describe("IntentraAuthority", function () {
         )
       ).to.be.revertedWith("INVALID: max_total must be > 0");
     });
+
+    it("rejects granting to an address with no Agent ID", async function () {
+      await expect(
+        intentra.grantRoot(
+          attacker.address, 1000, 400,
+          ["transfer"], ["NATIVE"], [],
+          [], true, 0
+        )
+      ).to.be.revertedWith("AGENT_ID: agent does not hold an Agent ID");
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Agent ID identity gate
+  // ---------------------------------------------------------------------------
+
+  describe("Agent ID identity gate", function () {
+    it("reports holder status from the ERC-721 registry", async function () {
+      expect(await intentra.isAgentIDHolder(agentA.address)).to.equal(true);
+      expect(await intentra.isAgentIDHolder(attacker.address)).to.equal(false);
+      expect(await intentra.verifyAgentID(agentA.address)).to.equal(true);
+    });
+
+    it("rejects delegating to an address with no Agent ID", async function () {
+      const rootId = await grantRootTo(agentA);
+      await expect(
+        intentra.connect(agentA).delegate(
+          rootId, attacker.address, 100, 50,
+          ["transfer"], ["NATIVE"], [],
+          [], true, 0
+        )
+      ).to.be.revertedWith("AGENT_ID: child agent does not hold an Agent ID");
+    });
+
+    it("rejects execution by an address that lost its Agent ID", async function () {
+      const rootId = await grantRootTo(agentA);
+      // Agent A's Agent ID is burned, so A is no longer an eligible agent.
+      await (await agentIdMock.burn(agentA.address)).wait();
+
+      await expect(
+        intentra.connect(agentA).executeTransfer(
+          rootId, 10, agentC.address, "req-no-id"
+        )
+      ).to.be.revertedWith("AGENT_ID: agent does not hold an Agent ID");
+    });
   });
 
   describe("delegate", function () {
     let rootId;
 
     beforeEach(async function () {
-      const tx = await intentra.grantRoot(
-        agentA.address, 1000, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const receipt = await tx.wait();
-      const grantEvent = receipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
-        } catch (e) { return false; }
-      });
-      const parsed = intentra.interface.parseLog(grantEvent);
-      rootId = parsed.args.capabilityId;
+      rootId = await grantRootTo(agentA);
     });
 
     it("only parent agent can delegate", async function () {
@@ -113,21 +203,13 @@ describe("IntentraAuthority", function () {
 
     it("aggregate reservation blocks double commitment", async function () {
       // A reserves 400 for B
-      await intentra.connect(agentA).delegate(
-        rootId, agentB.address, 400, 100,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
+      await delegateTo(rootId, agentB, 400, 100, intentra.connect(agentA));
       // A reserves 400 for C
-      await intentra.connect(agentA).delegate(
-        rootId, agentC.address, 400, 100,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
+      await delegateTo(rootId, agentC, 400, 100, intentra.connect(agentA));
       // A tries to reserve 201 for D — 400+400+201 = 1001 > 1000
       await expect(
         intentra.connect(agentA).delegate(
-          rootId, attacker.address, 201, 100,
+          rootId, agentD.address, 201, 100,
           ["transfer"], ["NATIVE"], [],
           [], true, 0
         )
@@ -154,6 +236,102 @@ describe("IntentraAuthority", function () {
       assert.equal(cap[3], agentB.address); // child agent
       assert.equal(cap[5], 400); // maxTotal
       assert.equal(cap[10], false); // revoked
+      assert.equal(cap[12], false); // NOT accepted — it is a proposal
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // acceptDelegation
+  // ---------------------------------------------------------------------------
+
+  describe("acceptDelegation", function () {
+    let rootId, childId;
+
+    beforeEach(async function () {
+      rootId = await grantRootTo(agentA);
+      childId = await delegateTo(rootId, agentB, 400, 400, intentra.connect(agentA));
+    });
+
+    it("a proposed delegation cannot spend until it is accepted", async function () {
+      await expect(
+        intentra.connect(agentB).executeTransfer(
+          childId, 10, agentC.address, "req-unaccepted"
+        )
+      ).to.be.revertedWith("REVOKED_LINEAGE: capability is not usable");
+    });
+
+    it("a proposed delegation cannot delegate until it is accepted", async function () {
+      await expect(
+        intentra.connect(agentB).delegate(
+          childId, agentC.address, 100, 50,
+          ["transfer"], ["NATIVE"], [],
+          [], true, 0
+        )
+      ).to.be.revertedWith("REVOKED_LINEAGE: parent capability is not usable");
+    });
+
+    it("only the named child may accept", async function () {
+      await expect(
+        intentra.connect(agentC).acceptDelegation(childId)
+      ).to.be.revertedWith("UNAUTHORIZED: only the named child may accept");
+    });
+
+    it("cannot accept twice", async function () {
+      await accept(childId, agentB);
+      await expect(
+        intentra.connect(agentB).acceptDelegation(childId)
+      ).to.be.revertedWith("ALREADY_ACCEPTED: delegation already accepted");
+    });
+
+    it("acceptance makes the capability usable", async function () {
+      await accept(childId, agentB);
+      const cap = await intentra.getCapability(childId);
+      assert.equal(cap[12], true); // accepted
+      assert.ok(cap[13] > 0); // acceptedAt
+
+      expect(await intentra.isUsable(childId)).to.equal(true);
+
+      await intentra.connect(agentB).executeTransfer(
+        childId, 10, agentC.address, "req-accepted"
+      );
+    });
+
+    it("getLineage returns exactly the ancestors, with no padding", async function () {
+      // B must accept before it can delegate onward — so accept first,
+      // then build A -> B -> C.
+      await accept(childId, agentB);
+      const cId = await delegateTo(childId, agentC, 100, 50, intentra.connect(agentB));
+
+      const lineageC = await intentra.getLineage(cId);
+      assert.equal(lineageC.length, 3, "lineage must contain only real ancestors");
+      assert.equal(lineageC[0], cId);
+      assert.equal(lineageC[1], childId);
+      assert.equal(lineageC[2], rootId);
+
+      const lineageB = await intentra.getLineage(childId);
+      assert.equal(lineageB.length, 2);
+      assert.equal(lineageB[0], childId);
+      assert.equal(lineageB[1], rootId);
+
+      const lineageRoot = await intentra.getLineage(rootId);
+      assert.equal(lineageRoot.length, 1);
+      assert.equal(lineageRoot[0], rootId);
+
+      // No element may be zero — a zero would mean a padding slot leaked out.
+      for (const id of lineageC) assert.ok(id > 0, "lineage must not contain padding zeros");
+    });
+
+    it("a root cannot be accepted (it is granted, not proposed)", async function () {
+      await expect(
+        intentra.connect(agentA).acceptDelegation(rootId)
+      ).to.be.revertedWith("INVALID: root capabilities are granted, not accepted");
+    });
+
+    it("cannot accept a delegation whose parent has been revoked", async function () {
+      await intentra.connect(owner).revoke(rootId, "owner stop");
+      await expect(
+        intentra.connect(agentB).acceptDelegation(childId)
+      ).to.be.revertedWith("REVOKED_LINEAGE: delegation is no longer live");
     });
   });
 
@@ -161,35 +339,9 @@ describe("IntentraAuthority", function () {
     let rootId, childId;
 
     beforeEach(async function () {
-      const tx = await intentra.grantRoot(
-        agentA.address, 1000, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const receipt = await tx.wait();
-      const grantEvent = receipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
-        } catch (e) { return false; }
-      });
-      const parsed = intentra.interface.parseLog(grantEvent);
-      rootId = parsed.args.capabilityId;
-
-      const tx2 = await intentra.connect(agentA).delegate(
-        rootId, agentB.address, 400, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const receipt2 = await tx2.wait();
-      const delegateEvent = receipt2.logs.find((log) => {
-        try {
-          const parsed2 = intentra.interface.parseLog(log);
-          return parsed2 && parsed2.name === "Delegate";
-        } catch (e) { return false; }
-      });
-      const dParsed = intentra.interface.parseLog(delegateEvent);
-      childId = dParsed.args.capabilityId;
+      rootId = await grantRootTo(agentA);
+      childId = await delegateTo(rootId, agentB, 400, 400, intentra.connect(agentA));
+      await accept(childId, agentB);
     });
 
     it("only capability agent can execute", async function () {
@@ -256,35 +408,9 @@ describe("IntentraAuthority", function () {
     let rootId, childId;
 
     beforeEach(async function () {
-      const tx = await intentra.grantRoot(
-        agentA.address, 1000, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const receipt = await tx.wait();
-      const grantEvent = receipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
-        } catch (e) { return false; }
-      });
-      const parsed = intentra.interface.parseLog(grantEvent);
-      rootId = parsed.args.capabilityId;
-
-      const tx2 = await intentra.connect(agentA).delegate(
-        rootId, agentB.address, 400, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const receipt2 = await tx2.wait();
-      const delegateEvent = receipt2.logs.find((log) => {
-        try {
-          const parsed2 = intentra.interface.parseLog(log);
-          return parsed2 && parsed2.name === "Delegate";
-        } catch (e) { return false; }
-      });
-      const dParsed = intentra.interface.parseLog(delegateEvent);
-      childId = dParsed.args.capabilityId;
+      rootId = await grantRootTo(agentA);
+      childId = await delegateTo(rootId, agentB, 400, 400, intentra.connect(agentA));
+      await accept(childId, agentB);
     });
 
     it("only owner, agent, or ancestor can revoke", async function () {
@@ -314,11 +440,7 @@ describe("IntentraAuthority", function () {
 
   describe("vault accounting", function () {
     it("reports committed == root outstanding sum", async function () {
-      await intentra.grantRoot(
-        agentA.address, 1000, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
+      await grantRootTo(agentA, 1000, 400);
 
       const vault = await intentra.getVault();
       assert.equal(vault[0], 1000); // committed
@@ -326,20 +448,7 @@ describe("IntentraAuthority", function () {
     });
 
     it("releases root on revoke", async function () {
-      const tx = await intentra.grantRoot(
-        agentA.address, 1000, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const receipt = await tx.wait();
-      const grantEvent = receipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
-        } catch (e) { return false; }
-      });
-      const parsed = intentra.interface.parseLog(grantEvent);
-      const id = parsed.args.capabilityId;
+      const id = await grantRootTo(agentA, 1000, 400);
 
       await intentra.connect(owner).revoke(id, "test");
 
@@ -356,52 +465,15 @@ describe("IntentraAuthority", function () {
   describe("Agent Team Vault (double-commitment proof)", function () {
     it("demonstrates double-commitment rejection across delegation tree", async function () {
       // Owner grants root with $100 (1000 units), maxPerAction=1000 to allow testing budget guard
-      const rootTx = await intentra.grantRoot(
-        agentA.address, 1000, 1000,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const rootReceipt = await rootTx.wait();
-      const rootEvent = rootReceipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
-        } catch (e) { return false; }
-      });
-      const rootParsed = intentra.interface.parseLog(rootEvent);
-      const rootId = rootParsed.args.capabilityId;
+      const rootId = await grantRootTo(agentA, 1000, 1000);
 
       // Agent A delegates $60 to Agent B
-      const bTx = await intentra.connect(agentA).delegate(
-        rootId, agentB.address, 600, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const bReceipt = await bTx.wait();
-      const bEvent = bReceipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Delegate";
-        } catch (e) { return false; }
-      });
-      const bParsed = intentra.interface.parseLog(bEvent);
-      const bId = bParsed.args.capabilityId;
+      const bId = await delegateTo(rootId, agentB, 600, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
 
       // Agent B delegates $40 to Agent C
-      const cTx = await intentra.connect(agentB).delegate(
-        bId, agentC.address, 400, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const cReceipt = await cTx.wait();
-      const cEvent = cReceipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Delegate";
-        } catch (e) { return false; }
-      });
-      const cParsed = intentra.interface.parseLog(cEvent);
-      const cId = cParsed.args.capabilityId;
+      const cId = await delegateTo(bId, agentC, 400, 400, intentra.connect(agentB));
+      await accept(cId, agentC);
 
       // Verify the delegation tree: A=1000, B=600, C=400
       const capA = await intentra.getCapability(rootId);
@@ -467,32 +539,11 @@ describe("IntentraAuthority", function () {
     });
 
     it("verifies aggregate budget conservation at every node", async function () {
-      const rootTx = await intentra.grantRoot(
-        agentA.address, 1000, 400,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      const rootReceipt = await rootTx.wait();
-      const rootEvent = rootReceipt.logs.find((log) => {
-        try {
-          const parsed = intentra.interface.parseLog(log);
-          return parsed && parsed.name === "Grant";
-        } catch (e) { return false; }
-      });
-      const rootParsed = intentra.interface.parseLog(rootEvent);
-      const rootId = rootParsed.args.capabilityId;
+      const rootId = await grantRootTo(agentA, 1000, 400);
 
       // Delegate $300 to B, $300 to C (600 total allocated)
-      await intentra.connect(agentA).delegate(
-        rootId, agentB.address, 300, 100,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
-      await intentra.connect(agentA).delegate(
-        rootId, agentC.address, 300, 100,
-        ["transfer"], ["NATIVE"], [],
-        [], true, 0
-      );
+      await delegateTo(rootId, agentB, 300, 100, intentra.connect(agentA));
+      await delegateTo(rootId, agentC, 300, 100, intentra.connect(agentA));
 
       // A's headroom = 1000 - 0 - 600 = 400
       // A can spend up to 400

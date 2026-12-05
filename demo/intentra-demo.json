@@ -1,0 +1,388 @@
+{
+  "url": "http://127.0.0.1:5180/",
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "scenes": [
+    {
+      "say": "You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node.",
+      "steps": [
+        {
+          "action": "navigate",
+          "url": "/",
+          "waitUntil": "domcontentloaded"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-reset"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-grantRoot"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-delegateAB"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#tree"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#tree .tree-node[data-cap-id=\"2\"]",
+          "#tree .tree-node[data-cap-id=\"2\"][data-accepted=\"false\"]"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#tree"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#tree .tree-node[data-cap-id=\"2\"][data-accepted=\"false\"]"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "So Agent B tries to spend it anyway. Watch the contract.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-spendBeforeAccept"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-spendBeforeAccept"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#result"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Rejected. Not because of a policy document, but because the lineage walk says this capability is not live.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#result"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Now Agent B accepts. One transaction, signed by B, and the capability goes live.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-acceptAB"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-acceptAB"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#tree"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#tree .tree-node[data-cap-id=\"2\"][data-accepted=\"true\"]"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-delegateBC"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-delegateBC"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-acceptBC"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#tree"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#tree .tree-node[data-cap-id=\"3\"][data-accepted=\"true\"]",
+          "#tree .tree-node[data-cap-id=\"2\"][data-usable=\"true\"]"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "So Agent A tries to spend twenty five. Watch what the contract does.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-attackA"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-attackA"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#result"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#result"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-attackB"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-attackB"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#result"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-spendA"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-spendA"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#result"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.ok"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-revokeRoot"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-revokeRoot"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#tree"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#tree .tree-node[data-cap-id=\"1\"][data-revoked=\"true\"]"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone.",
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#act-attackAfterRevoke"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "click",
+          "selector": "#act-attackAfterRevoke"
+        },
+        {
+          "action": "wait",
+          "ms": 700
+        },
+        {
+          "action": "scroll",
+          "selector": "#result"
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    },
+    {
+      "say": "Agent autonomy should be delegable. Financial authority should never be expandable.",
+      "steps": [
+        {
+          "action": "wait",
+          "ms": 700
+        }
+      ],
+      "expect": {
+        "visible": [
+          "#result .result-line.revert"
+        ]
+      },
+      "holdMs": 0
+    }
+  ]
+}

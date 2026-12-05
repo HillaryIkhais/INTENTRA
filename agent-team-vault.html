@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INTENTRA — Agent Team Vault</title>
+  <title>INTENTRA — Agent Team Vault (live contract)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,13 +14,15 @@
       line-height: 1.5;
       padding: 24px;
     }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     header {
       border-bottom: 1px solid #272830;
       padding-bottom: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 16px;
     }
     .logo {
       font-weight: 700;
@@ -29,296 +31,374 @@
       letter-spacing: -0.5px;
     }
     .logo span { color: #94a3b8; font-weight: 400; }
-    h1 { font-size: 16px; font-weight: 600; margin-bottom: 4px; color: #e8eaed; }
-    .subtitle { font-size: 12px; color: #94a3b8; }
+    .chain-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      background: rgba(251,191,36,0.12);
+      border: 1px solid rgba(251,191,36,0.35);
+      color: #fde68a;
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
     .card {
       background: #14151b;
       border: 1px solid #272830;
       border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
     }
     .card h2 {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
-      margin-bottom: 16px;
-      color: #e8eaed;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
     }
-    .stat {
-      background: #1c1d24;
-      border: 1px solid #272830;
-      border-radius: 8px;
-      padding: 16px;
-    }
+    .stat { background: #1c1d24; border-radius: 8px; padding: 14px; }
     .stat-label {
-      font-size: 11px;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
+      font-size: 10px; color: #94a3b8; text-transform: uppercase;
+      letter-spacing: 0.5px; margin-bottom: 6px;
     }
     .stat-value {
-      font-size: 24px;
-      font-weight: 700;
+      font-size: 20px; font-weight: 700;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .stat-value.safe { color: #4ade80; }
     .stat-value.warning { color: #fbbf24; }
     .stat-value.danger { color: #f87171; }
-    .tree {
-      background: #1c1d24;
-      border: 1px solid #272830;
-      border-radius: 8px;
-      padding: 16px;
-    }
+    .tree { background: #1c1d24; border-radius: 8px; padding: 14px; }
     .tree-node {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 6px; margin-bottom: 8px;
+      background: #14151b; border: 1px solid #272830;
     }
-    .tree-node.owner { background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3); }
-    .tree-node.child { background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); }
-    .tree-node.blocked { background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); }
-    .tree-node.revoked { background: rgba(88, 88, 96, 0.2); border: 1px solid rgba(88, 88, 96, 0.3); opacity: 0.6; }
-    .node-info { flex: 1; }
-    .node-name { font-weight: 700; font-size: 14px; }
-    .node-budget { font-family: ui-monospace; font-size: 13px; color: #94a3b8; }
+    .tree-node.owner { background: rgba(34,211,238,0.08); border-color: rgba(34,211,238,0.3); }
+    .tree-node.revoked { opacity: 0.55; border-color: rgba(248,113,113,0.3); }
+    .tree-node.dead { opacity: 0.45; }
+    .node-info { flex: 1; min-width: 0; }
+    .node-name { font-weight: 700; font-size: 13px; }
+    .node-budget { font-family: ui-monospace, font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .node-addr { font-family: ui-monospace, font-size: 10px; color: #64748b; margin-top: 2px; }
     .node-status {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 2px 8px;
-      border-radius: 10px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.4px; padding: 3px 8px; border-radius: 10px; white-space: nowrap;
     }
-    .status-active { background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
-    .status-blocked { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
-    .status-revoked { background: rgba(88, 88, 96, 0.2); color: #94a3b8; border: 1px solid rgba(88, 88, 96, 0.3); }
-    .connector {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      color: #94a3b8;
-    }
-    .connector::before {
-      content: '';
-      width: 1px;
-      height: 24px;
-      background: #272830;
-    }
-    .connector::after {
-      content: '';
-      width: 1px;
-      height: 24px;
-      background: #272830;
-    }
-    .demo-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 20px;
-    }
+    .status-active { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+    .status-blocked { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+    .status-revoked { background: rgba(88,88,96,0.2); color: #94a3b8; border: 1px solid rgba(88,88,96,0.3); }
+    .connector { height: 12px; margin-left: 24px; border-left: 1px solid #272830; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
-      background: #14151b;
-      border: 1px solid #272830;
-      color: #e8eaed;
-      padding: 10px 20px;
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
+      background: #14151b; border: 1px solid #272830; color: #e8eaed;
+      padding: 9px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
+      font-family: inherit;
     }
     .btn:hover { background: #1c1d24; }
-    .btn.primary { background: #22d3ee; color: #000; border-color: #22d3ee; }
+    .btn.primary { background: #22d3ee; color: #000; border-color: #22d3ee; font-weight: 600; }
     .btn.primary:hover { background: #4ade80; }
-    .btn.danger { background: rgba(248, 113, 113, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
-    .btn.danger:hover { background: rgba(248, 113, 113, 0.3); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .evidence {
-      background: #14151b;
-      border: 1px solid #272830;
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 20px;
-      font-size: 12px;
-      color: #94a3b8;
-      font-family: ui-monospace;
+    .btn.danger { background: rgba(248,113,113,0.15); color: #f87171; border-color: rgba(248,113,113,0.35); }
+    .btn.danger:hover { background: rgba(248,113,113,0.3); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .log {
+      background: #0b0c10; border: 1px solid #272830; border-radius: 8px;
+      padding: 12px; max-height: 300px; overflow-y: auto;
+      font-family: ui-monospace, monospace; font-size: 12px;
     }
-    .evidence h3 {
-      font-size: 13px;
-      color: #e8eaed;
-      margin-bottom: 8px;
+    .log-line { padding: 5px 0; border-bottom: 1px solid #17181d; display: flex; gap: 10px; }
+    .log-line:last-child { border-bottom: none; }
+    .log-kind {
+      font-size: 9px; font-weight: 700; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 4px; height: fit-content; white-space: nowrap;
     }
-    .evidence pre {
-      background: #0b0c10;
-      border: 1px solid #272830;
-      border-radius: 6px;
-      padding: 12px;
-      overflow-x: auto;
+    .log-kind.tx { background: rgba(74,222,128,0.15); color: #4ade80; }
+    .log-kind.revert { background: rgba(248,113,113,0.18); color: #f87171; }
+    .log-kind.info { background: rgba(34,211,238,0.12); color: #22d3ee; }
+    .log-text { flex: 1; word-break: break-word; }
+    .banner {
+      border-radius: 8px; padding: 12px 14px; font-size: 13px;
+      margin-bottom: 14px; line-height: 1.5;
     }
-    .hint {
-      margin-top: 24px;
-      font-size: 12px;
-      color: #94a3b8;
-      border-top: 1px solid #272830;
-      padding-top: 16px;
+    .banner.info { background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28); color: #a5f3fc; }
+    .banner.danger { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #fecaca; }
+    .banner.success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.32); color: #bbf7d0; }
+    .banner b { color: #fff; }
+    .result-line {
+      font-family: ui-monospace, monospace; font-size: 12px;
+      padding: 9px 12px; border-radius: 6px; margin-top: 10px;
     }
+    .result-line.ok { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: #bbf7d0; }
+    .result-line.revert { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #fecaca; }
+    .tiny { font-size: 11px; }
+    .muted { color: #94a3b8; }
   </style>
 </head>
 <body>
   <header>
     <div class="logo">INTENTRA<span> · Agent Team Vault</span></div>
+    <div class="chain-badge" id="chain-badge">connecting to local chain…</div>
   </header>
 
-  <h1>Recursive financial authority for AI agents</h1>
-  <p class="subtitle">Give your AI agents a shared budget. Let them delegate work. Never let them promise the same money twice.</p>
+  <h1>Agent autonomy should be delegable. Financial authority should never be expandable.</h1>
+  <p class="subtitle">
+    Every number below is read live from the deployed contract. Every button sends a real,
+    signed transaction — and when the contract refuses, you get the actual Solidity revert reason.
+  </p>
+
+  <div class="banner info" id="env-banner">
+    <b>LOCAL EVM CHAIN (chainId 31337).</b> Same contract, same authorization logic as the BNB Chain
+    deployment — but this runs on a local Hardhat node so the demo needs no funded wallet.
+    On BNB Chain the Agent ID ERC-721 address is passed in at deployment
+    (<span class="mono">AGENT_ID_NFT</span>); here a local stand-in contract is used and is labelled as such.
+  </div>
 
   <div class="card">
-    <h2><span class="icon">💰</span>Vault Budget</h2>
+    <h2>💰 Vault budget <span class="muted tiny mono" id="contract-addr"></span></h2>
     <div class="grid">
       <div class="stat">
-        <div class="stat-label">Vault budget</div>
-        <div class="stat-value safe">$100.00</div>
+        <div class="stat-label">Vault balance</div>
+        <div class="stat-value safe" id="v-liquid">—</div>
       </div>
       <div class="stat">
-        <div class="stat-label">Available authority</div>
-        <div class="stat-value warning">$25.00</div>
+        <div class="stat-label">Committed authority</div>
+        <div class="stat-value warning" id="v-committed">—</div>
       </div>
       <div class="stat">
-        <div class="stat-label">Allocated</div>
-        <div class="stat-value warning">$60.00</div>
+        <div class="stat-label">Uncommitted</div>
+        <div class="stat-value" id="v-available">—</div>
       </div>
       <div class="stat">
-        <div class="stat-label">Spent</div>
-        <div class="stat-value danger">$15.00</div>
+        <div class="stat-label">Live roots</div>
+        <div class="stat-value" id="v-roots">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Payee balance</div>
+        <div class="stat-value" id="v-payee">—</div>
       </div>
     </div>
   </div>
 
   <div class="card">
-    <h2><span class="icon">🌳</span>Delegation tree</h2>
-    <div class="tree">
-      <div class="tree-node owner">
-        <div class="node-info">
-          <div class="node-name">Owner</div>
-          <div class="node-budget">$100.00 · root authority</div>
-        </div>
-        <span class="node-status status-active">ACTIVE</span>
-      </div>
-      <div class="connector"></div>
-      <div class="tree-node child">
-        <div class="node-info">
-          <div class="node-name">Research agent (Agent A)</div>
-          <div class="node-budget">$60.00 · delegated from Owner</div>
-        </div>
-        <span class="node-status status-active">ACTIVE</span>
-      </div>
-      <div class="connector"></div>
-      <div class="tree-node child">
-        <div class="node-info">
-          <div class="node-name">Execution agent (Agent B)</div>
-          <div class="node-budget">$40.00 · delegated from A</div>
-        </div>
-        <span class="node-status status-active">ACTIVE</span>
-      </div>
-      <div class="connector"></div>
-      <div class="tree-node child blocked">
-        <div class="node-info">
-          <div class="node-name">Analysis agent (Agent C)</div>
-          <div class="node-budget">$20.00 · delegated from B</div>
-        </div>
-        <span class="node-status status-blocked">BLOCKED</span>
-      </div>
-    </div>
-    <p style="font-size:12px;color:#94a3b8;margin-top:12px">
-      Agent C is blocked because Agent B has already reserved $20.00 for it. If Agent B tries to spend more than its remaining $20.00, the transaction is reverted.
+    <h2>🌳 Delegation tree</h2>
+    <div class="tree" id="tree"><div class="muted tiny">loading…</div></div>
+    <p class="muted tiny" style="margin-top:10px">
+      Each child's allocation is reserved against its parent's remaining budget at delegation time.
+      An ancestor's revocation invalidates the whole subtree, at every execution boundary.
     </p>
   </div>
 
   <div class="card">
-    <h2><span class="icon">🛡️</span>Double-commitment proof</h2>
-    <div class="demo-actions">
-      <button class="btn primary" onclick="runDemo()">Run safety demonstration</button>
-      <button class="btn danger" onclick="revokeRoot()">Revoke root authority</button>
+    <h2>🛡️ Run the proof</h2>
+    <div class="actions">
+      <button class="btn" id="act-reset">↺ Reset chain</button>
+      <button class="btn primary" id="act-grantRoot">1 · Owner grants $0.60 to Agent A</button>
+      <button class="btn primary" id="act-delegateAB">2 · A delegates $0.40 to Agent B</button>
+      <button class="btn danger" id="act-spendBeforeAccept">3 · B spends before accepting (must fail)</button>
+      <button class="btn primary" id="act-acceptAB">4 · B accepts the delegation</button>
+      <button class="btn primary" id="act-delegateBC">5 · B delegates $0.20 to Agent C</button>
+      <button class="btn primary" id="act-acceptBC">6 · C accepts the delegation</button>
+      <button class="btn danger" id="act-attackA">7 · A tries to spend $0.25 (double-commit)</button>
+      <button class="btn danger" id="act-attackB">8 · B tries to spend $0.25 (double-commit)</button>
+      <button class="btn primary" id="act-spendA">9 · A spends $0.15 (legitimate)</button>
+      <button class="btn danger" id="act-revokeRoot">10 · Owner revokes the root</button>
+      <button class="btn danger" id="act-attackAfterRevoke">11 · B tries to spend after revocation</button>
     </div>
-    <div id="demo-output" style="margin-top:16px"></div>
+    <div id="result"></div>
   </div>
 
-  <div class="evidence">
-    <h3>Onchain evidence</h3>
-    <pre>grant_root(owner, agent_a, 100.00) → tx: 0x...
-delegate(agent_a, agent_b, 60.00) → tx: 0x...
-delegate(agent_b, agent_c, 20.00) → tx: 0x...
-execute(agent_a, 40.00) → REVERTED — BUDGET_RESERVATION (60.00 already allocated to agent_b)
-execute(agent_b, 200.00) → REVERTED — exceeds headroom
-revoke(owner, agent_a) → tx: 0x...
-execute(agent_b, 50.00) → REVERTED — lineage walk finds revoked root</pre>
+  <div class="card">
+    <h2>📜 Onchain evidence</h2>
+    <div class="log" id="log"></div>
   </div>
 
-  <div class="hint">
-    This is a product-demo interface for the Binance Agent ID hackathon (closes Dec 9, 9:00am WAT).
-    The values shown illustrate the product interface; they are not claimed as a live INTENTRA deployment.
-    The Solidity contract in <code>contracts/IntentraAuthority.sol</code> implements the same recursive
-    authority invariant with 20 passing Hardhat tests covering attenuation, double-commitment prevention,
-    replay protection, and transitive revocation.
-  </div>
+  <p class="muted tiny" style="margin-top:8px">
+    INTENTRA on BNB Chain — recursive non-escalating authority for AI agent teams.
+    Contract: <span class="mono">contracts/IntentraAuthority.sol</span>.
+  </p>
 
   <script>
-    async function runDemo() {
-      const output = document.getElementById('demo-output');
-      output.innerHTML = '';
+    // -------------------------------------------------------------------------
+    // The UI owns no keys and simulates nothing. It asks the demo server to
+    // broadcast a real transaction and reads the chain back for every number.
+    // -------------------------------------------------------------------------
+    let lastResult = null
 
-      const steps = [
-        { msg: 'Step 1: Owner grants root authority of $100 to Agent A', delay: 500 },
-        { msg: 'Step 2: Agent A delegates $60 to Agent B (headroom: $40)', delay: 1000 },
-        { msg: 'Step 3: Agent B delegates $20 to Agent C (headroom: $40)', delay: 1500 },
-        { msg: 'Step 4: Agent A attempts to spend $50 — REVERTED', delay: 2000 },
-        { msg: '  Reason: $60 already reserved for Agent B; headroom is $40', delay: 2000 },
-        { msg: 'Step 5: Agent B attempts to spend $25 — REVERTED', delay: 2500 },
-        { msg: '  Reason: $20 already reserved for Agent C; headroom is $20', delay: 2500 },
-        { msg: 'Step 6: Valid spends proceed within headroom', delay: 3000 },
-        { msg: '  A spends $40, B spends $20, C spends $20 — all within limits', delay: 3000 },
-      ];
+    const $ = (id) => document.getElementById(id)
 
-      for (const step of steps) {
-        await new Promise(r => setTimeout(r, step.delay));
-        const div = document.createElement('div');
-        div.style.padding = '8px 0';
-        div.style.borderBottom = '1px solid #272830';
-        div.style.color = step.msg.includes('REVERTED') ? '#f87171' : '#e8eaed';
-        div.style.fontFamily = 'ui-monospace, monospace';
-        div.style.fontSize = '13px';
-        div.textContent = step.msg;
-        output.appendChild(div);
-        output.scrollTop = output.scrollHeight;
+    function eth(n) {
+      if (n == null) return '—'
+      const v = Number(n)
+      return v.toFixed(4) + ' BNB'
+    }
+
+    function shortAddr(a) {
+      return a ? a.slice(0, 6) + '…' + a.slice(-4) : '—'
+    }
+
+    async function refresh() {
+      const res = await fetch('/api/state')
+      if (!res.ok) return
+      const s = await res.json()
+      render(s)
+    }
+
+    function render(s) {
+      $('chain-badge').textContent =
+        `${s.chain.name} · chainId ${s.chain.chainId} · block ${s.chain.blockNumber ?? '—'}`
+      $('contract-addr').textContent = shortAddr(s.contract)
+
+      $('v-liquid').textContent = eth(s.vault.liquid)
+      $('v-committed').textContent = eth(s.vault.committed)
+      $('v-available').textContent = eth(s.vault.available)
+      $('v-roots').textContent = s.vault.liveRoots
+      $('v-payee').textContent = eth(s.payeeBalance)
+
+      renderTree(s.capabilities)
+      renderLog(s.log)
+    }
+
+    function renderTree(caps) {
+      const el = $('tree')
+      if (!caps.length) {
+        el.innerHTML = '<div class="muted tiny">No capabilities yet — grant root authority to begin.</div>'
+        return
+      }
+      const byParent = {}
+      for (const c of caps) {
+        const p = c.parentId || 0
+        byParent[p] = byParent[p] || []
+        byParent[p].push(c)
+      }
+      let html = ''
+      const walk = (parentId, depth) => {
+        for (const c of byParent[parentId] || []) {
+          // A delegated capability is a PROPOSAL until the named child
+          // accepts it onchain. That state gets its own badge — it is not
+          // the same thing as "revoked" and it is not the same as "active".
+          const status = c.revoked
+            ? '<span class="node-status status-revoked">REVOKED</span>'
+            : !c.accepted
+              ? '<span class="node-status status-blocked">AWAITING ACCEPTANCE</span>'
+              : c.usable
+                ? '<span class="node-status status-active">ACTIVE</span>'
+                : '<span class="node-status status-blocked">BLOCKED</span>'
+          const headroom = Number(c.maxTotal) - Number(c.totalSpent) - Number(c.totalAllocated)
+          html += `
+            <div class="tree-node ${depth === 0 ? 'owner' : ''} ${c.revoked ? 'revoked' : (c.usable ? '' : 'dead')}"
+                 data-cap-id="${c.id}" data-usable="${c.usable}" data-revoked="${c.revoked}" data-accepted="${c.accepted}">
+              <div class="node-info">
+                <div class="node-name">${c.agentLabel} <span class="muted">· capability #${c.id}</span></div>
+                <div class="node-budget">
+                  max ${Number(c.maxTotal).toFixed(2)} · spent ${Number(c.totalSpent).toFixed(2)} ·
+                  reserved for children ${Number(c.totalAllocated).toFixed(2)} ·
+                  headroom ${headroom.toFixed(2)}
+                </div>
+                <div class="node-addr">${shortAddr(c.agent)} · Agent ID ${c.agentIdHeld ? 'verified' : 'MISSING'} ·
+                  ${c.accepted ? 'accepted' : 'not yet accepted'} · lineage ${c.lineage.join(' ← ')}</div>
+              </div>
+              ${status}
+            </div>`
+          if (depth < 4) {
+            html += '<div class="connector"></div>'
+            walk(c.id, depth + 1)
+          }
+        }
+      }
+      walk(0, 0)
+      el.innerHTML = html
+    }
+
+    function renderLog(entries) {
+      const el = $('log')
+      el.innerHTML = entries.map((e) => `
+        <div class="log-line">
+          <span class="log-kind ${e.kind}">${e.kind}</span>
+          <span class="log-text">${escapeHtml(e.line)}</span>
+        </div>`).join('')
+      el.scrollTop = el.scrollHeight
+    }
+
+    function escapeHtml(s) {
+      const ENT = { '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;', '"': '&' + 'quot;', "'": '&' + '#39;' }
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ENT[c])
+    }
+
+    async function act(action, label) {
+      const btn = $('act-' + action)
+      if (btn) btn.disabled = true
+      $('result').innerHTML = `<div class="result-line">Broadcasting ${escapeHtml(label)}…</div>`
+      try {
+        const res = await fetch('/api/act', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action }),
+        })
+        const data = await res.json()
+        lastResult = data
+        if (data.ok) {
+          $('result').innerHTML = `
+            <div class="result-line ok">
+              ✓ ${escapeHtml(label)} — mined in block ${data.blockNumber}<br />
+              tx <span class="mono">${escapeHtml(data.txHash)}</span>
+            </div>`
+        } else {
+          $('result').innerHTML = `
+            <div class="result-line revert">
+              ✗ ${escapeHtml(label)} — REVERTED by the contract<br />
+              reason: <b>${escapeHtml(data.error)}</b>
+            </div>`
+        }
+      } catch (err) {
+        $('result').innerHTML = `<div class="result-line revert">request failed: ${escapeHtml(err.message)}</div>`
+      } finally {
+        if (btn) btn.disabled = false
+        await refresh()
       }
     }
 
-    function revokeRoot() {
-      const nodes = document.querySelectorAll('.tree-node');
-      nodes.forEach((node, i) => {
-        if (i > 0) {
-          node.classList.add('revoked');
-          node.classList.remove('owner', 'child', 'blocked');
-          const status = node.querySelector('.node-status');
-          status.textContent = 'REVOKED';
-          status.className = 'node-status status-revoked';
-        }
-      });
-      alert('Root revoked — all descendant capabilities are now invalid. Agents B and C cannot execute.');
+    const ACTIONS = {
+      grantRoot: 'Owner grants root authority of $0.60 to Agent A',
+      delegateAB: 'Agent A delegates $0.40 to Agent B — proposed, not yet accepted',
+      spendBeforeAccept: 'Agent B tries to spend $0.05 before accepting the delegation',
+      acceptAB: 'Agent B accepts the delegation proposed to it',
+      delegateBC: 'Agent B delegates $0.20 to Agent C',
+      acceptBC: 'Agent C accepts the delegation proposed to it',
+      attackA: 'Agent A tries to spend $0.25 — but $0.40 is reserved for B',
+      attackB: 'Agent B tries to spend $0.25 — but $0.20 is reserved for C',
+      spendA: 'Agent A spends $0.15 — inside its remaining headroom',
+      revokeRoot: 'Owner revokes the root authority',
+      attackAfterRevoke: 'Agent B tries to spend $0.05 after the root was revoked',
     }
+
+    for (const [action, label] of Object.entries(ACTIONS)) {
+      const btn = $('act-' + action)
+      if (btn) btn.addEventListener('click', () => act(action, label))
+    }
+
+    $('act-reset').addEventListener('click', async () => {
+      const btn = $('act-reset')
+      btn.disabled = true
+      $('result').innerHTML = '<div class="result-line">Deploying a fresh contract set…</div>'
+      const res = await fetch('/api/reset', { method: 'POST' })
+      if (!res.ok) {
+        $('result').innerHTML = `<div class="result-line revert">reset failed (HTTP ${res.status})</div>`
+        btn.disabled = false
+        return
+      }
+      $('result').innerHTML = ''
+      await refresh()
+      btn.disabled = false
+    })
+
+    refresh()
+    setInterval(refresh, 4000)
   </script>
 </body>
 </html>

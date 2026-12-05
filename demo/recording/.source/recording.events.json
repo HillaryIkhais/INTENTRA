@@ -1,0 +1,65 @@
+[
+  {
+    "type": "click",
+    "t": 2410,
+    "x": 100,
+    "y": 1020,
+    "selector": "#act-reset"
+  },
+  {
+    "type": "click",
+    "t": 8742,
+    "x": 289,
+    "y": 471,
+    "selector": "#act-grantRoot"
+  },
+  {
+    "type": "click",
+    "t": 11515,
+    "x": 538,
+    "y": 587,
+    "selector": "#act-delegateAB"
+  },
+  {
+    "type": "click",
+    "t": 14234,
+    "x": 783,
+    "y": 720,
+    "selector": "#act-delegateBC"
+  },
+  {
+    "type": "click",
+    "t": 37543,
+    "x": 1054,
+    "y": 852,
+    "selector": "#act-attackA"
+  },
+  {
+    "type": "click",
+    "t": 68194,
+    "x": 187,
+    "y": 394,
+    "selector": "#act-attackB"
+  },
+  {
+    "type": "click",
+    "t": 81565,
+    "x": 454,
+    "y": 394,
+    "selector": "#act-spendA"
+  },
+  {
+    "type": "click",
+    "t": 95167,
+    "x": 670,
+    "y": 394,
+    "selector": "#act-revokeRoot"
+  },
+  {
+    "type": "click",
+    "t": 108979,
+    "x": 897,
+    "y": 605,
+    "selector": "#act-attackAfterRevoke"
+  }
+]

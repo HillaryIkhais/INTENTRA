@@ -6,7 +6,8 @@
   "scripts": {
     "test": "npx hardhat test",
     "compile": "npx hardhat compile",
-    "deploy": "npx hardhat run scripts/deploy.js --network bscTestnet"
+    "deploy": "npx hardhat run scripts/deploy.js --network bscTestnet",
+    "demo": "node scripts/demo-server.js"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

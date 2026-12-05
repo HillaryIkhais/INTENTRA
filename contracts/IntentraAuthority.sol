@@ -37,6 +37,9 @@ contract IntentraAuthority {
     error InvalidRequest();
     error NotFound();
     error ExecutionFailed();
+    error NotAccepted();
+    error AlreadyAccepted();
+    error AgentIdRequired();
 
     // -----------------------------------------------------------------------
     // Constants
@@ -68,6 +71,16 @@ contract IntentraAuthority {
         bool revoked;
         string revocationReason;
         uint256 createdAt;
+        /**
+         * A delegated capability is PROPOSED, not granted. The child agent
+         * must hold an Agent ID and must explicitly accept before it can
+         * spend, delegate, or be considered part of a live lineage.
+         *
+         * Roots are accepted at grant time (the owner grants directly to an
+         * Agent ID holder), so this is always true for parentId == 0.
+         */
+        bool accepted;
+        uint256 acceptedAt;
     }
 
     struct Execution {
@@ -125,6 +138,7 @@ contract IntentraAuthority {
     event Settle(uint256 indexed executionId, bool success);
     event Revoke(uint256 indexed capabilityId, string reason);
     event Deposit(address indexed from, uint256 amount);
+    event DelegationAccepted(uint256 indexed capabilityId, address indexed agent, uint256 amount);
 
     // -----------------------------------------------------------------------
     // Modifiers
@@ -203,6 +217,12 @@ contract IntentraAuthority {
         require(allowedActions.length > 0, "INVALID: allowed_actions empty");
         require(allowedAssets.length > 0, "INVALID: allowed_assets empty");
 
+        // Identity gate: a team authority can only be created for an agent
+        // that actually holds an Agent ID. This is checked against the
+        // ERC-721 registry passed in at construction — on BNB Chain that is
+        // the SPACE ID Agent ID collection.
+        require(_isAgentIDHolder(agent), "AGENT_ID: agent does not hold an Agent ID");
+
         // No action both allowed and prohibited
         for (uint256 i = 0; i < allowedActions.length; i++) {
             for (uint256 j = 0; j < prohibitedActions.length; j++) {
@@ -243,7 +263,11 @@ contract IntentraAuthority {
             expiresAt: expiresAt,
             revoked: false,
             revocationReason: "",
-            createdAt: block.timestamp
+            createdAt: block.timestamp,
+            // A root is granted directly by the owner to an Agent ID holder,
+            // so it is live immediately.
+            accepted: true,
+            acceptedAt: block.timestamp
         });
 
         rootOutstanding[id] = maxTotal;
@@ -275,6 +299,10 @@ contract IntentraAuthority {
         require(parent.canDelegate, "UNAUTHORIZED: parent cannot delegate");
         require(parent.depth < MAX_DEPTH - 1, "DEPTH: max depth exceeded");
         require(_checkUsable(parentId), "REVOKED_LINEAGE: parent capability is not usable");
+
+        // Identity gate on the CHILD: a delegation can only be proposed to
+        // an agent that already holds an Agent ID.
+        require(_isAgentIDHolder(childAgent), "AGENT_ID: child agent does not hold an Agent ID");
 
         _validateAttenuation(
             parent,
@@ -314,7 +342,10 @@ contract IntentraAuthority {
             expiresAt: expiresAt,
             revoked: false,
             revocationReason: "",
-            createdAt: block.timestamp
+            createdAt: block.timestamp,
+            // Proposed, not granted. The child must accept it onchain.
+            accepted: false,
+            acceptedAt: 0
         });
 
         parent.totalAllocated = newAllocated;
@@ -324,6 +355,43 @@ contract IntentraAuthority {
 
         emit Delegate(id, parentId, childAgent, maxTotal);
         return id;
+    }
+
+    // -----------------------------------------------------------------------
+    // acceptDelegation — the child agent accepts a proposed delegation
+    // -----------------------------------------------------------------------
+    /**
+     * @notice Accept a delegation proposed to `msg.sender`.
+     *
+     * A delegation is a PROPOSAL until the named child accepts it. This is
+     * what makes the delegation tree a real agreement rather than a
+     * unilateral grant: the child must hold an Agent ID, must be the exact
+     * address the delegation names, and must transact to take it up.
+     *
+     * Until this happens the capability is not usable — it cannot spend,
+     * cannot delegate, and does not keep a lineage alive.
+     */
+    function acceptDelegation(uint256 capabilityId) external returns (uint256) {
+        Capability storage cap = capabilities[capabilityId];
+        require(cap.id != 0, "NOT_FOUND: unknown capability");
+        require(cap.agent == msg.sender, "UNAUTHORIZED: only the named child may accept");
+        require(cap.parentId != 0, "INVALID: root capabilities are granted, not accepted");
+        require(!cap.accepted, "ALREADY_ACCEPTED: delegation already accepted");
+
+        // Identity is re-checked at acceptance, not only at proposal time.
+        require(_isAgentIDHolder(msg.sender), "AGENT_ID: agent does not hold an Agent ID");
+
+        // The parent chain must still be live at the moment of acceptance.
+        // This capability itself is allowed to be un-accepted here — that is
+        // the state it is in until this very call.
+        require(_checkLineage(capabilityId, false), "REVOKED_LINEAGE: delegation is no longer live");
+
+        cap.accepted = true;
+        cap.acceptedAt = block.timestamp;
+        capabilities[capabilityId] = cap;
+
+        emit DelegationAccepted(capabilityId, msg.sender, cap.maxTotal);
+        return capabilityId;
     }
 
     // -----------------------------------------------------------------------
@@ -341,6 +409,9 @@ contract IntentraAuthority {
             executedRequests[requestId] == 0,
             "REPLAY: request_id already used"
         );
+        // Identity is enforced at execution too: an agent that lost its
+        // Agent ID cannot keep spending.
+        require(_isAgentIDHolder(msg.sender), "AGENT_ID: agent does not hold an Agent ID");
         require(_checkUsable(capabilityId), "REVOKED_LINEAGE: capability is not usable");
 
         _authorizeAction(cap, "transfer", "NATIVE", amount, recipient);
@@ -440,6 +511,14 @@ contract IntentraAuthority {
      * by querying the official Agent ID ERC-721 contract's balanceOf.
      */
     function isAgentIDHolder(address agent) external view returns (bool) {
+        return _isAgentIDHolder(agent);
+    }
+
+    /**
+     * @dev Internal form of the Agent ID check, used by every enforcement
+     * point inside this contract (grant, delegate, accept, execute).
+     */
+    function _isAgentIDHolder(address agent) internal view returns (bool) {
         if (agentIdNFT == address(0)) return false;
         return IERC721(agentIdNFT).balanceOf(agent) > 0;
     }
@@ -469,26 +548,34 @@ contract IntentraAuthority {
         uint256 totalAllocated,
         bool canDelegate,
         uint256 expiresAt,
-        bool revoked
+        bool revoked,
+        bool accepted,
+        uint256 acceptedAt
     ) {
         Capability storage c = capabilities[id];
         return (
             c.id, c.parentId, c.rootId, c.agent, c.depth, c.maxTotal,
             c.maxPerAction, c.totalSpent, c.totalAllocated,
-            c.canDelegate, c.expiresAt, c.revoked
+            c.canDelegate, c.expiresAt, c.revoked, c.accepted, c.acceptedAt
         );
     }
 
+    /**
+     * @notice The chain of capabilities from `id` up to its root.
+     * @dev Returns exactly the ancestors that exist — the array is sized to
+     *      the real count, not to the maximum depth, so a caller reading
+     *      `lineage` never sees padding zeros.
+     */
     function getLineage(uint256 id) external view returns (uint256[] memory) {
-        uint256[] memory lineage = new uint256[](66);
+        uint256[] memory lineage = new uint256[](MAX_DEPTH + 2);
         uint256 count = 0;
         uint256 cursor = id;
         while (cursor != 0 && count <= MAX_DEPTH) {
             lineage[count++] = cursor;
             cursor = capabilities[cursor].parentId;
         }
-        // Trim to actual count
-        uint256[] memory trimmed = new uint256[](66);
+        // Trim to the actual count.
+        uint256[] memory trimmed = new uint256[](count);
         for (uint256 i = 0; i < count; i++) trimmed[i] = lineage[i];
         return trimmed;
     }
@@ -704,6 +791,18 @@ contract IntentraAuthority {
     }
 
     function _checkUsable(uint256 id) internal view returns (bool) {
+        return _checkLineage(id, true);
+    }
+
+    /**
+     * @dev Walk the lineage of `id` and report whether it is live.
+     *
+     * @param id                 the capability to test
+     * @param requireSelfAccepted when false, the capability itself may still
+     *        be un-accepted (that is exactly the state it is in when it is
+     *        being accepted) while every ANCESTOR must already be accepted.
+     */
+    function _checkLineage(uint256 id, bool requireSelfAccepted) internal view returns (bool) {
         Capability storage cap = capabilities[id];
         if (cap.id == 0) return false; // not found
         if (cap.revoked) return false;
@@ -712,11 +811,16 @@ contract IntentraAuthority {
         // Walk lineage
         uint256 cursor = id;
         uint256 hops = 0;
+        bool isSelf = true;
         while (cursor != 0) {
             Capability storage cur = capabilities[cursor];
             if (cur.revoked) return false;
             if (cur.expiresAt != 0 && block.timestamp >= cur.expiresAt) return false;
+            // A delegated capability that has not been accepted by its child
+            // is not part of a live lineage. Roots are accepted at grant time.
+            if (!cur.accepted && !(isSelf && !requireSelfAccepted)) return false;
             cursor = cur.parentId;
+            isSelf = false;
             hops++;
             if (hops > MAX_DEPTH) return false;
         }
