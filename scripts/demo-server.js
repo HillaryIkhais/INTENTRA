@@ -493,6 +493,33 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // Static assets for the UI: the self-hosted webfonts (src/fonts.css and
+  // src/fonts/*.woff2) are referenced by agent-team-vault.html. Nothing here
+  // touches the contract logic or the action API.
+  if (req.method === 'GET' && url.pathname.startsWith('/src/')) {
+    const rel = decodeURIComponent(url.pathname.replace(/^\/+/, ''))
+    const root = path.resolve(ROOT)
+    const file = path.resolve(root, rel)
+    if (file !== root && !file.startsWith(root + path.sep)) return json(res, 403, { error: 'forbidden' })
+    const types = {
+      '.css': 'text/css; charset=utf-8',
+      '.woff2': 'font/woff2',
+      '.woff': 'font/woff',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png',
+      '.json': 'application/json; charset=utf-8',
+    }
+    const type = types[path.extname(file).toLowerCase()]
+    if (!type) return json(res, 404, { error: 'not found' })
+    try {
+      const body = fs.readFileSync(file)
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
+      return res.end(body)
+    } catch {
+      return json(res, 404, { error: 'not found' })
+    }
+  }
+
   if (url.pathname === '/api/act' && req.method === 'POST') {
     const body = await readBody(req)
     const action = body.action

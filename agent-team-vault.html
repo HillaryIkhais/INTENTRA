@@ -3,402 +3,1054 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INTENTRA — Agent Team Vault (live contract)</title>
+  <meta name="color-scheme" content="light" />
+  <title>INTENTRA — Treasury Envelope</title>
+  <link rel="stylesheet" href="src/fonts.css" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* =========================================================================
+       INTENTRA — Treasury Envelope
+       Neo-brutalist treasury board.
+       Hard 3px ink borders · zero radius · solid 4px offset shadows ·
+       six colours only · 8px grid.
+       ========================================================================= */
+    :root {
+      --ink: #121212;
+      --paper: #F1EEE4;
+      --alloc: #FF5A1F;
+      --free: #1B4DFF;
+      --spent: #00A651;
+      --stop: #E5121F;
+      --rule: 3px;
+      --shadow: 4px 4px 0 var(--ink);
+      --gutter: 48px;
+      --step: 32px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
     body {
-      background: #0b0c10;
-      color: #e8eaed;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 14px;
+      background-color: var(--paper);
+      /* 8px grid — drawn as flat SVG rules, not a gradient */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M8 .5H.5V8' fill='none' stroke='%23121212' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E");
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
       line-height: 1.5;
-      padding: 24px;
+      -webkit-font-smoothing: antialiased;
     }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    header {
-      border-bottom: 1px solid #272830;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+
+    .mono { font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .display {
+      font-family: 'Archivo Black', 'Archivo Black Fallback', Impact, sans-serif;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 0.94;
+      text-transform: uppercase;
+      margin: 0;
     }
-    .logo {
-      font-weight: 700;
-      font-size: 18px;
-      color: #22d3ee;
-      letter-spacing: -0.5px;
+
+    .page { max-width: 1560px; margin: 0 auto; padding: 24px 24px 72px; }
+    .panel { border: var(--rule) solid var(--ink); background: var(--paper); box-shadow: var(--shadow); }
+
+    /* --------------------------------------------------------------------- */
+    /* Masthead                                                               */
+    /* --------------------------------------------------------------------- */
+    .masthead { border-bottom: var(--rule) solid var(--ink); padding-bottom: 24px; margin-bottom: 24px; }
+    .masthead-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 32px;
     }
-    .logo span { color: #94a3b8; font-weight: 400; }
+    .wordmark {
+      font-family: 'Archivo Black', Impact, sans-serif;
+      font-size: 26px; letter-spacing: -0.02em; text-transform: uppercase;
+      background: var(--ink); color: var(--paper); padding: 6px 12px;
+      box-shadow: var(--shadow);
+    }
+    .masthead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .chain-badge {
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
-      background: rgba(251,191,36,0.12);
-      border: 1px solid rgba(251,191,36,0.35);
-      color: #fde68a;
-      border-radius: 6px;
-      padding: 6px 10px;
+      display: inline-flex; align-items: center; gap: 8px;
+      border: var(--rule) solid var(--ink); background: var(--paper);
+      padding: 8px 12px; font-family: 'Space Mono', monospace; font-size: 12px;
+      box-shadow: var(--shadow);
     }
-    h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-    .subtitle { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
-    .card {
-      background: #14151b;
-      border: 1px solid #272830;
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 16px;
+    .chain-badge.down { border-color: var(--stop); color: var(--stop); }
+    .chain-badge .dot { width: 12px; height: 12px; background: var(--free); flex: none; }
+    .chain-badge.down .dot { background: var(--stop); }
+    .contract-addr { font-size: 12px; }
+
+    .hero { font-size: clamp(34px, 6.2vw, 88px); margin-bottom: 16px; }
+    .hero-kicker {
+      display: block; font-family: 'Inter', sans-serif; font-weight: 700;
+      font-size: clamp(16px, 1.5vw, 22px); letter-spacing: 0; text-transform: none;
+      line-height: 1.2; margin-bottom: 8px;
     }
-    .card h2 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .hero-note { max-width: 74ch; font-size: 17px; line-height: 1.55; }
+
+    /* --------------------------------------------------------------------- */
+    /* Honesty strip                                                          */
+    /* --------------------------------------------------------------------- */
+    .honesty {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px;
+      background: var(--ink); color: var(--paper);
+      border: var(--rule) solid var(--ink); box-shadow: var(--shadow);
+      padding: 16px 20px; margin-bottom: 24px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
+    .honesty-tag {
+      background: var(--alloc); color: var(--ink);
+      font-family: 'Archivo Black', Impact, sans-serif; font-size: 16px;
+      text-transform: uppercase; letter-spacing: -0.01em; padding: 8px 10px;
+      align-self: start;
     }
-    .stat { background: #1c1d24; border-radius: 8px; padding: 14px; }
-    .stat-label {
-      font-size: 10px; color: #94a3b8; text-transform: uppercase;
-      letter-spacing: 0.5px; margin-bottom: 6px;
+    .honesty-copy p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+    .honesty-copy p:last-child { margin-bottom: 0; }
+    .honesty-copy b { font-weight: 700; }
+    .honesty-copy .mono { font-size: 13px; }
+
+    /* --------------------------------------------------------------------- */
+    /* Board                                                                  */
+    /* --------------------------------------------------------------------- */
+    .board { padding: 24px; margin-bottom: 24px; }
+    .board-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end; }
+    .board-title { font-size: clamp(30px, 3.4vw, 52px); }
+    .board-lede { max-width: 62ch; margin-top: 8px; font-size: 15px; }
+    .board-contract { font-size: 12px; text-align: right; }
+
+    .vault-figures {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      border: var(--rule) solid var(--ink); margin: 24px 0 0;
     }
-    .stat-value {
-      font-size: 20px; font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .vf { padding: 12px 14px; border-right: var(--rule) solid var(--ink); }
+    .vf:last-child { border-right: 0; }
+    .vf-k { display: block; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+    .vf-v { display: block; font-family: 'Space Mono', monospace; font-weight: 700; font-size: clamp(17px, 1.8vw, 24px); margin-top: 4px; }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 0;
+      padding-top: 16px; border-top: var(--rule) solid var(--ink);
     }
-    .stat-value.safe { color: #4ade80; }
-    .stat-value.warning { color: #fbbf24; }
-    .stat-value.danger { color: #f87171; }
-    .tree { background: #1c1d24; border-radius: 8px; padding: 14px; }
-    .tree-node {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px; border-radius: 6px; margin-bottom: 8px;
-      background: #14151b; border: 1px solid #272830;
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .swatch { width: 28px; height: 18px; border: 2px solid var(--ink); flex: none; }
+    .swatch-spent { background: var(--spent); }
+    .swatch-alloc { background-color: var(--alloc); background-image: repeating-linear-gradient(45deg, rgba(18,18,18,.38) 0 4px, transparent 4px 8px); }
+    .swatch-free { background: transparent; box-shadow: inset 0 0 0 3px var(--free); }
+
+    /* --------------------------------------------------------------------- */
+    /* Tree: vertical authority spine + full-width rows                      */
+    /* --------------------------------------------------------------------- */
+    .tree { margin-top: 24px; position: relative; }
+    .owner { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); align-items: start; margin-bottom: 16px; }
+    .owner-mark { position: relative; width: 24px; height: 24px; background: var(--ink); margin: 6px 0 0 4px; }
+    .owner-mark::after { content: ''; position: absolute; left: 10px; top: 24px; width: 3px; height: 16px; background: var(--ink); }
+    .owner-body { border: var(--rule) solid var(--ink); padding: 10px 16px; }
+    .owner-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: 20px; text-transform: uppercase; letter-spacing: -0.01em; }
+    .owner-body .node-meta { margin-top: 4px; }
+
+    .node { position: relative; margin-top: 16px; padding-left: calc(var(--gutter) + var(--depth) * var(--step)); }
+    .elbow { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--gutter) + var(--depth) * var(--step)); }
+    .elbow::before { content: ''; position: absolute; left: 14px; top: 0; bottom: 0; width: 3px; background: var(--ink); }
+    .elbow::after { content: ''; position: absolute; left: 14px; right: 0; top: 46px; height: 3px; background: var(--ink); }
+
+    .node-body { border: var(--rule) solid var(--ink); background: var(--paper); box-shadow: var(--shadow); padding: 14px 16px 16px; }
+    .node-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+    .node-name { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(19px, 2vw, 28px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+    .node-cap { font-family: 'Space Mono', monospace; font-size: 11px; border: 2px solid var(--ink); padding: 2px 6px; }
+    .chip {
+      font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
+      letter-spacing: .03em; padding: 4px 8px; border: var(--rule) solid var(--ink);
+      background: var(--paper); color: var(--ink);
     }
-    .tree-node.owner { background: rgba(34,211,238,0.08); border-color: rgba(34,211,238,0.3); }
-    .tree-node.revoked { opacity: 0.55; border-color: rgba(248,113,113,0.3); }
-    .tree-node.dead { opacity: 0.45; }
-    .node-info { flex: 1; min-width: 0; }
-    .node-name { font-weight: 700; font-size: 13px; }
-    .node-budget { font-family: ui-monospace, font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .node-addr { font-family: ui-monospace, font-size: 10px; color: #64748b; margin-top: 2px; }
-    .node-status {
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.4px; padding: 3px 8px; border-radius: 10px; white-space: nowrap;
+    .chip-active { background: var(--spent); }
+    .chip-proposal { background: var(--alloc); }
+    .chip-stop { border-color: var(--stop); }
+    .chip-dead { background: var(--ink); color: var(--paper); }
+
+    /* envelope ------------------------------------------------------------ */
+    .env-stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: 0; align-items: start; }
+    .env-left { min-width: 0; }
+    .env-track {
+      position: relative; display: flex; height: 64px;
+      border: var(--rule) solid var(--ink); background: var(--paper);
     }
-    .status-active { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
-    .status-blocked { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
-    .status-revoked { background: rgba(88,88,96,0.2); color: #94a3b8; border: 1px solid rgba(88,88,96,0.3); }
-    .connector { height: 12px; margin-left: 24px; border-left: 1px solid #272830; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .zone { position: relative; height: 100%; overflow: hidden; display: flex; align-items: center; }
+    .zone-spent { background: var(--spent); }
+    .zone-alloc {
+      background-color: var(--alloc);
+      background-image: repeating-linear-gradient(45deg, rgba(18,18,18,.34) 0 6px, transparent 6px 12px);
+      border-right: var(--rule) solid var(--ink);
+    }
+    .zone-free { background: transparent; box-shadow: inset 0 0 0 3px var(--free); }
+    .zone-tag {
+      position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center;
+      padding: 0 8px; font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700;
+      white-space: nowrap; color: var(--ink);
+    }
+    .zone-free .zone-tag { color: var(--free); }
+    .env-scale { display: flex; justify-content: space-between; font-family: 'Space Mono', monospace; font-size: 11px; margin-top: 4px; }
+
+    /* the hard wall at the envelope boundary */
+    .env-stop {
+      position: absolute; left: 100%; top: -10px; bottom: -10px; width: 10px; margin-left: -5px;
+      background: var(--stop); border-left: var(--rule) solid var(--ink); border-right: var(--rule) solid var(--ink);
+      z-index: 6;
+    }
+    .env-gate {
+      position: absolute; left: 0; top: -10px; bottom: -10px; width: 10px;
+      background: var(--stop); border-left: var(--rule) solid var(--ink); border-right: var(--rule) solid var(--ink);
+      z-index: 6;
+    }
+
+    /* lane: facts + refusal graphic */
+    .env-lane { padding-left: 18px; min-width: 0; }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+    .fact { border-top: 2px solid var(--ink); padding-top: 4px; }
+    .fact-k { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+    .fact-v { display: block; font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; }
+
+    .node-meta {
+      display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px;
+      font-family: 'Space Mono', monospace; font-size: 11px;
+    }
+    .node-meta .warn { color: var(--stop); font-weight: 700; }
+
+    /* refusal: overflow stop + gate */
+    .refusal { position: relative; margin-bottom: 12px; }
+    .ov-bar {
+      position: relative; height: 76px; border: var(--rule) solid var(--ink);
+      background-color: var(--paper);
+      background-image: repeating-linear-gradient(45deg, var(--stop) 0 6px, var(--paper) 6px 12px);
+    }
+    .ov-plate {
+      position: absolute; left: 6px; top: 6px; bottom: 6px; width: max-content; max-width: calc(100% - 12px);
+      background: var(--paper); border: 2px solid var(--ink); padding: 6px 10px;
+      display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    }
+    .ov-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(13px, 1.35vw, 21px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05; }
+    .ov-sub { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
+    .ov-note { font-size: 12px; line-height: 1.35; max-width: 46ch; }
+    .gate-bar { border: var(--rule) solid var(--stop); background: var(--paper); padding: 8px 10px; }
+    .gate-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(12px, 1.2vw, 18px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; }
+    .gate-sub { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; margin-top: 2px; }
+    .gate-note { font-size: 12px; line-height: 1.35; margin-top: 4px; max-width: 48ch; }
+
+    /* states on the envelope */
+    .node.proposal .zone-spent,
+    .node.proposal .zone-alloc {
+      background-color: transparent;
+      background-image: repeating-linear-gradient(45deg, rgba(18,18,18,.30) 0 4px, transparent 4px 8px);
+    }
+    .node.proposal .zone-free { box-shadow: inset 0 0 0 3px var(--ink); }
+    .node.proposal .zone-tag { color: var(--ink); }
+    .node.proposal .env-track { background: var(--paper); }
+    .node.blocked .env-track { border-color: var(--stop); }
+    .node.revoked .node-body { background: var(--paper); }
+
+    /* greying pass on revocation */
+    .greyable { transition: filter 180ms linear, opacity 180ms linear; }
+    .node.greying .greyable { filter: grayscale(1); opacity: .5; }
+
+    /* motion: allocation snap-draw, overcommit shake, overflow reveal */
+    @keyframes draw-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .zone-alloc.draw { animation: draw-in 180ms steps(4, end); }
+    @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(6px); } 50% { transform: translateX(-6px); } 75% { transform: translateX(3px); } 100% { transform: translateX(0); } }
+    .env-track.shake { animation: shake 120ms steps(4, end); }
+    @keyframes ov-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    .ov-bar.ov-in { animation: ov-in 120ms steps(3, end); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* Proof sequence + evidence                                              */
+    /* --------------------------------------------------------------------- */
+    .proof-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px; align-items: start; }
+    .section-title { font-size: clamp(26px, 3vw, 44px); margin-bottom: 8px; }
+    .section-lede { max-width: 66ch; font-size: 15px; margin-bottom: 16px; }
+    .proof-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .step {
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px;
+      border: var(--rule) solid var(--ink); background: var(--paper); box-shadow: var(--shadow);
+      padding: 14px 16px 16px;
+    }
+    .step-no {
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ink); color: var(--paper); font-family: 'Space Mono', monospace;
+      font-weight: 700; font-size: 20px; height: 44px;
+    }
+    .step.fail .step-no { background: var(--stop); color: var(--paper); }
+    .step.sign .step-no { background: var(--free); color: var(--paper); }
+    .step-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: 17px; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; }
+    .step-desc { font-size: 14px; margin: 6px 0 12px; max-width: 64ch; }
+    .step-tag { font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: .04em; border: 2px solid var(--ink); padding: 2px 6px; margin-left: 8px; vertical-align: 2px; }
+    .step-tag.fail { border-color: var(--stop); color: var(--stop); }
+    .step-tag.proposal { border-color: var(--alloc); }
+
     .btn {
-      background: #14151b; border: 1px solid #272830; color: #e8eaed;
-      padding: 9px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
-      font-family: inherit;
+      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px;
+      background: var(--paper); color: var(--ink);
+      border: var(--rule) solid var(--ink); border-radius: 0;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 10px 14px; cursor: pointer; text-align: left;
     }
-    .btn:hover { background: #1c1d24; }
-    .btn.primary { background: #22d3ee; color: #000; border-color: #22d3ee; font-weight: 600; }
-    .btn.primary:hover { background: #4ade80; }
-    .btn.danger { background: rgba(248,113,113,0.15); color: #f87171; border-color: rgba(248,113,113,0.35); }
-    .btn.danger:hover { background: rgba(248,113,113,0.3); }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .log {
-      background: #0b0c10; border: 1px solid #272830; border-radius: 8px;
-      padding: 12px; max-height: 300px; overflow-y: auto;
-      font-family: ui-monospace, monospace; font-size: 12px;
+    .btn:hover { background: var(--ink); color: var(--paper); }
+    .btn:active { box-shadow: none; transform: translate(4px, 4px); }
+    .btn:focus-visible { outline: var(--rule) solid var(--free); outline-offset: 3px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+    .btn-fail { border-color: var(--stop); }
+    .btn-sign { border-color: var(--free); }
+    .btn-reset { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: .02em; }
+
+    .rail { display: flex; flex-direction: column; gap: 24px; }
+    .rail-panel { padding: 18px; }
+    .rail-title { font-size: clamp(20px, 2.2vw, 30px); margin-bottom: 12px; }
+    .result-line { border: var(--rule) solid var(--ink); background: var(--paper); padding: 12px 14px; }
+    .result-line.ok { background: var(--spent); }
+    .result-line.revert { border-color: var(--stop); border-left-width: 12px; }
+    .result-line.pending { border-color: var(--free); }
+    .result-verdict { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(20px, 2.4vw, 32px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+    .result-detail { font-family: 'Space Mono', monospace; font-size: 12px; margin-top: 8px; word-break: break-word; }
+
+    .log { border: var(--rule) solid var(--ink); background: var(--paper); max-height: 420px; overflow-y: auto; }
+    .log-line { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 8px 10px; border-bottom: 1px solid rgba(18,18,18,.22); font-family: 'Space Mono', monospace; font-size: 12px; }
+    .log-line:last-child { border-bottom: 0; }
+    .log-kind { font-size: 10px; font-weight: 700; letter-spacing: .04em; border: 2px solid var(--ink); padding: 1px 4px; height: fit-content; }
+    .log-kind.tx { border-color: var(--spent); }
+    .log-kind.revert { border-color: var(--stop); color: var(--stop); }
+    .log-text { word-break: break-word; }
+
+    .state-block { border: var(--rule) dashed var(--ink); padding: 24px; text-align: left; }
+    .state-block .state-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: 22px; text-transform: uppercase; letter-spacing: -0.01em; }
+    .state-block p { font-size: 14px; margin-top: 6px; max-width: 60ch; }
+    .state-block svg { margin-top: 12px; color: var(--ink); }
+    .state-block.err { border-style: solid; border-color: var(--stop); }
+
+    .foot { margin-top: 32px; padding-top: 16px; border-top: var(--rule) solid var(--ink); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+    /* --------------------------------------------------------------------- */
+    /* Responsive                                                             */
+    /* --------------------------------------------------------------------- */
+    @media (max-width: 1180px) {
+      .env-stage { grid-template-columns: minmax(0, 1fr); }
+      .env-lane { padding-left: 0; padding-top: 12px; }
+      .proof-grid { grid-template-columns: minmax(0, 1fr); }
     }
-    .log-line { padding: 5px 0; border-bottom: 1px solid #17181d; display: flex; gap: 10px; }
-    .log-line:last-child { border-bottom: none; }
-    .log-kind {
-      font-size: 9px; font-weight: 700; text-transform: uppercase;
-      padding: 2px 6px; border-radius: 4px; height: fit-content; white-space: nowrap;
+    @media (max-width: 860px) {
+      .board-head { grid-template-columns: minmax(0, 1fr); }
+      .board-contract { text-align: left; }
+      .vault-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .vf { border-bottom: var(--rule) solid var(--ink); }
+      .vf:nth-child(2n) { border-right: 0; }
+      .vf:nth-last-child(-n+2) { border-bottom: 0; }
     }
-    .log-kind.tx { background: rgba(74,222,128,0.15); color: #4ade80; }
-    .log-kind.revert { background: rgba(248,113,113,0.18); color: #f87171; }
-    .log-kind.info { background: rgba(34,211,238,0.12); color: #22d3ee; }
-    .log-text { flex: 1; word-break: break-word; }
-    .banner {
-      border-radius: 8px; padding: 12px 14px; font-size: 13px;
-      margin-bottom: 14px; line-height: 1.5;
+    @media (max-width: 620px) {
+      .page { padding: 16px 12px 56px; }
+      .honesty { grid-template-columns: minmax(0, 1fr); }
+      .board, .rail-panel { padding: 14px; }
+      .facts { grid-template-columns: minmax(0, 1fr); }
+      .step { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 12px; }
+      .step-no { font-size: 15px; height: 32px; }
+      .log-line { grid-template-columns: 56px minmax(0, 1fr); }
+      :root { --gutter: 32px; --step: 22px; }
+      .elbow::before { left: 10px; }
+      .elbow::after { left: 10px; }
+      .owner-mark { margin-left: 0; }
+      .owner-mark::after { left: 10px; }
     }
-    .banner.info { background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28); color: #a5f3fc; }
-    .banner.danger { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #fecaca; }
-    .banner.success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.32); color: #bbf7d0; }
-    .banner b { color: #fff; }
-    .result-line {
-      font-family: ui-monospace, monospace; font-size: 12px;
-      padding: 9px 12px; border-radius: 6px; margin-top: 10px;
-    }
-    .result-line.ok { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: #bbf7d0; }
-    .result-line.revert { background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.35); color: #fecaca; }
-    .tiny { font-size: 11px; }
-    .muted { color: #94a3b8; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="logo">INTENTRA<span> · Agent Team Vault</span></div>
-    <div class="chain-badge" id="chain-badge">connecting to local chain…</div>
+<div class="page">
+
+  <header class="masthead">
+    <div class="masthead-bar">
+      <div class="wordmark">Intentra</div>
+      <div class="masthead-meta">
+        <div class="chain-badge" id="chain-badge">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="chain-badge-text">connecting to local EVM…</span>
+        </div>
+        <div class="contract-addr mono" id="contract-addr">—</div>
+      </div>
+    </div>
+
+    <h1 class="display hero">
+      <span class="hero-kicker">Agent autonomy is delegable.</span>
+      <span class="display hero-main">Financial authority<br />never expands.</span>
+    </h1>
+    <p class="hero-note">
+      One treasury, several agents. Every delegation is a proposal until the named child accepts it
+      onchain — and a parent's budget is visibly divided into spent, reserved and free, so the same
+      money can never be promised twice.
+    </p>
   </header>
 
-  <h1>Agent autonomy should be delegable. Financial authority should never be expandable.</h1>
-  <p class="subtitle">
-    Every number below is read live from the deployed contract. Every button sends a real,
-    signed transaction — and when the contract refuses, you get the actual Solidity revert reason.
-  </p>
-
-  <div class="banner info" id="env-banner">
-    <b>LOCAL EVM CHAIN (chainId 31337).</b> Same contract, same authorization logic as the BNB Chain
-    deployment — but this runs on a local Hardhat node so the demo needs no funded wallet.
-    On BNB Chain the Agent ID ERC-721 address is passed in at deployment
-    (<span class="mono">AGENT_ID_NFT</span>); here a local stand-in contract is used and is labelled as such.
-  </div>
-
-  <div class="card">
-    <h2>💰 Vault budget <span class="muted tiny mono" id="contract-addr"></span></h2>
-    <div class="grid">
-      <div class="stat">
-        <div class="stat-label">Vault balance</div>
-        <div class="stat-value safe" id="v-liquid">—</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Committed authority</div>
-        <div class="stat-value warning" id="v-committed">—</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Uncommitted</div>
-        <div class="stat-value" id="v-available">—</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Live roots</div>
-        <div class="stat-value" id="v-roots">—</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Payee balance</div>
-        <div class="stat-value" id="v-payee">—</div>
-      </div>
+  <div class="honesty" id="env-banner" role="note" aria-label="Environment and honesty labels">
+    <div class="honesty-tag">Local</div>
+    <div class="honesty-copy">
+      <p><b>LOCAL HARDHAT EVM · chainId 31337.</b> Same contract, same authorization logic as the BNB Chain
+      deployment — but this runs on a local Hardhat node so the demo needs no funded wallet.</p>
+      <p><b>Agent ID = LOCAL ERC-721 STAND-IN.</b> On BNB Chain the Agent ID ERC-721 address
+      (<span class="mono">AGENT_ID_NFT</span>) is passed in at deployment; here a local stand-in contract is used and is labelled as such everywhere it appears.</p>
+      <p><b>Proposals are unsigned until the child accepts onchain.</b> A delegated capability is a proposal —
+      unsigned by the named child — until that child sends <span class="mono">acceptDelegation</span>. Until then it cannot spend, cannot delegate, and is not part of a live lineage.</p>
     </div>
   </div>
 
-  <div class="card">
-    <h2>🌳 Delegation tree</h2>
-    <div class="tree" id="tree"><div class="muted tiny">loading…</div></div>
-    <p class="muted tiny" style="margin-top:10px">
-      Each child's allocation is reserved against its parent's remaining budget at delegation time.
-      An ancestor's revocation invalidates the whole subtree, at every execution boundary.
-    </p>
-  </div>
-
-  <div class="card">
-    <h2>🛡️ Run the proof</h2>
-    <div class="actions">
-      <button class="btn" id="act-reset">↺ Reset chain</button>
-      <button class="btn primary" id="act-grantRoot">1 · Owner grants $0.60 to Agent A</button>
-      <button class="btn primary" id="act-delegateAB">2 · A delegates $0.40 to Agent B</button>
-      <button class="btn danger" id="act-spendBeforeAccept">3 · B spends before accepting (must fail)</button>
-      <button class="btn primary" id="act-acceptAB">4 · B accepts the delegation</button>
-      <button class="btn primary" id="act-delegateBC">5 · B delegates $0.20 to Agent C</button>
-      <button class="btn primary" id="act-acceptBC">6 · C accepts the delegation</button>
-      <button class="btn danger" id="act-attackA">7 · A tries to spend $0.25 (double-commit)</button>
-      <button class="btn danger" id="act-attackB">8 · B tries to spend $0.25 (double-commit)</button>
-      <button class="btn primary" id="act-spendA">9 · A spends $0.15 (legitimate)</button>
-      <button class="btn danger" id="act-revokeRoot">10 · Owner revokes the root</button>
-      <button class="btn danger" id="act-attackAfterRevoke">11 · B tries to spend after revocation</button>
+  <section class="board panel" id="board">
+    <div class="board-head">
+      <div>
+        <h2 class="display board-title">The Treasury</h2>
+        <p class="board-lede">
+          Every row is one capability. The bar's full width is that agent's authority; the split inside it
+          is the aggregate reservation invariant — spent, reserved for children, and free right now.
+        </p>
+      </div>
+      <div class="board-contract mono" id="board-contract">—</div>
     </div>
-    <div id="result"></div>
+
+    <div class="vault-figures">
+      <div class="vf"><span class="vf-k">Vault liquid</span><span class="vf-v" id="v-liquid">—</span></div>
+      <div class="vf"><span class="vf-k">Committed authority</span><span class="vf-v" id="v-committed">—</span></div>
+      <div class="vf"><span class="vf-k">Uncommitted</span><span class="vf-v" id="v-available">—</span></div>
+      <div class="vf"><span class="vf-k">Live roots</span><span class="vf-v" id="v-roots">—</span></div>
+      <div class="vf"><span class="vf-k">Payee balance</span><span class="vf-v" id="v-payee">—</span></div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch swatch-spent" aria-hidden="true"></span>Spent — already moved</span>
+      <span class="legend-item"><span class="swatch swatch-alloc" aria-hidden="true"></span>Reserved for children — the contested money</span>
+      <span class="legend-item"><span class="swatch swatch-free" aria-hidden="true"></span>Free — spendable now</span>
+    </div>
+
+    <div class="tree" id="tree">
+      <div class="state-block">
+        <div class="state-title">Reading the local chain…</div>
+        <p>Every number on this page is read back from the deployed contract.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="proof-grid">
+    <div class="proof">
+      <div class="proof-head">
+        <div>
+          <h2 class="display section-title">Run the proof</h2>
+          <p class="section-lede">
+            Eleven transactions in order. Every button broadcasts a real signed transaction to the local
+            chain and reads the result back — nothing is simulated in the browser. Steps marked
+            <b>must fail</b> are supposed to be refused by the contract.
+          </p>
+        </div>
+        <button class="btn btn-reset" id="act-reset">Redeploy contracts</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-no">01</div>
+          <div>
+            <h3 class="step-title">Owner grants root authority</h3>
+            <p class="step-desc">$0.60 total authority, $0.25 max per action, delegation rights on. The owner is the only account that can grant or revoke.</p>
+            <button class="btn" id="act-grantRoot">Grant $0.60 to Agent A</button>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-no">02</div>
+          <div>
+            <h3 class="step-title">A delegates to B <span class="step-tag proposal">proposal · unsigned</span></h3>
+            <p class="step-desc">A hands $0.40 to Agent B. The reservation against A's budget is real at this moment, but the capability itself is still a proposal — unsigned by B.</p>
+            <button class="btn" id="act-delegateAB">A delegates $0.40 to Agent B</button>
+          </div>
+        </li>
+
+        <li class="step fail">
+          <div class="step-no">03</div>
+          <div>
+            <h3 class="step-title">B spends before accepting <span class="step-tag fail">must fail</span></h3>
+            <p class="step-desc">B tries to move $0.05 out of a delegation it never accepted. The lineage walk refuses it: a proposal is unsigned until the child signs it onchain.</p>
+            <button class="btn btn-fail" id="act-spendBeforeAccept">B spends $0.05 before accepting</button>
+          </div>
+        </li>
+
+        <li class="step sign">
+          <div class="step-no">04</div>
+          <div>
+            <h3 class="step-title">B accepts the delegation</h3>
+            <p class="step-desc">One transaction, signed by B. The proposal becomes a live capability and joins the lineage.</p>
+            <button class="btn btn-sign" id="act-acceptAB">B accepts onchain</button>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-no">05</div>
+          <div>
+            <h3 class="step-title">B delegates to C <span class="step-tag proposal">proposal · unsigned</span></h3>
+            <p class="step-desc">B hands $0.20 of its own $0.40 down to Agent C. C's slice is now reserved inside B's envelope.</p>
+            <button class="btn" id="act-delegateBC">B delegates $0.20 to Agent C</button>
+          </div>
+        </li>
+
+        <li class="step sign">
+          <div class="step-no">06</div>
+          <div>
+            <h3 class="step-title">C accepts the delegation</h3>
+            <p class="step-desc">C signs for itself. The tree is now fully live and every slice is spoken for.</p>
+            <button class="btn btn-sign" id="act-acceptBC">C accepts onchain</button>
+          </div>
+        </li>
+
+        <li class="step fail">
+          <div class="step-no">07</div>
+          <div>
+            <h3 class="step-title">A double-commits <span class="step-tag fail">must fail</span></h3>
+            <p class="step-desc">A tries to spend $0.25 — inside its per-action limit — while $0.40 of its budget is already reserved for B. The reservation was made first, so the spend cannot also be made.</p>
+            <button class="btn btn-fail" id="act-attackA">A spends $0.25 against B's reservation</button>
+          </div>
+        </li>
+
+        <li class="step fail">
+          <div class="step-no">08</div>
+          <div>
+            <h3 class="step-title">B double-commits <span class="step-tag fail">must fail</span></h3>
+            <p class="step-desc">The same attempt one level down: B spends $0.25 while $0.20 is reserved for C. The invariant holds at every depth.</p>
+            <button class="btn btn-fail" id="act-attackB">B spends $0.25 against C's reservation</button>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-no">09</div>
+          <div>
+            <h3 class="step-title">A spends inside its headroom</h3>
+            <p class="step-desc">$0.15 out of the $0.20 A actually still owns. Real value moves to the payee and a real transaction hash comes back.</p>
+            <button class="btn" id="act-spendA">A spends $0.15 legitimately</button>
+          </div>
+        </li>
+
+        <li class="step fail">
+          <div class="step-no">10</div>
+          <div>
+            <h3 class="step-title">Owner revokes the root</h3>
+            <p class="step-desc">One revocation kills the whole subtree — A, B and C — at every execution boundary in the tree.</p>
+            <button class="btn btn-fail" id="act-revokeRoot">Revoke root authority</button>
+          </div>
+        </li>
+
+        <li class="step fail">
+          <div class="step-no">11</div>
+          <div>
+            <h3 class="step-title">B spends after revocation <span class="step-tag fail">must fail</span></h3>
+            <p class="step-desc">B tries again. The lineage walk finds the revoked ancestor, so the authority is gone even though B's own capability was never directly revoked.</p>
+            <button class="btn btn-fail" id="act-attackAfterRevoke">B spends $0.05 after revocation</button>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="rail">
+      <div class="panel rail-panel">
+        <h2 class="display rail-title">Last transaction</h2>
+        <div id="result" aria-live="polite">
+          <div class="state-block">
+            <div class="state-title">No transaction yet</div>
+            <p>Pick a step on the left. The result below is the contract's own answer — a mined block and tx hash, or the exact Solidity revert reason.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel rail-panel">
+        <h2 class="display rail-title">Onchain evidence</h2>
+        <div class="log" id="log"></div>
+      </div>
+    </aside>
+  </section>
+
+  <div class="foot">
+    <span>INTENTRA — recursive non-escalating authority for AI agent teams.</span>
+    <span class="mono">contracts/IntentraAuthority.sol</span>
+    <span>Local Hardhat EVM · chainId 31337 · Agent ID is a local ERC-721 stand-in.</span>
   </div>
+</div>
 
-  <div class="card">
-    <h2>📜 Onchain evidence</h2>
-    <div class="log" id="log"></div>
-  </div>
+<script>
+  // -------------------------------------------------------------------------
+  // The UI owns no keys and simulates nothing. It asks the demo server to
+  // broadcast a real transaction and reads the chain back for every number.
+  // -------------------------------------------------------------------------
+  let lastResult = null
 
-  <p class="muted tiny" style="margin-top:8px">
-    INTENTRA on BNB Chain — recursive non-escalating authority for AI agent teams.
-    Contract: <span class="mono">contracts/IntentraAuthority.sol</span>.
-  </p>
+  const $ = (id) => document.getElementById(id)
 
-  <script>
-    // -------------------------------------------------------------------------
-    // The UI owns no keys and simulates nothing. It asks the demo server to
-    // broadcast a real transaction and reads the chain back for every number.
-    // -------------------------------------------------------------------------
-    let lastResult = null
+  const state = {
+    prevCaps: new Map(),
+    lastRefusalKey: null,
+    firstRender: true,
+    online: true,
+  }
 
-    const $ = (id) => document.getElementById(id)
+  function eth(n) {
+    if (n == null) return '—'
+    return Number(n).toFixed(4) + ' BNB'
+  }
 
-    function eth(n) {
-      if (n == null) return '—'
-      const v = Number(n)
-      return v.toFixed(4) + ' BNB'
-    }
+  function shortAddr(a) {
+    return a ? a.slice(0, 6) + '…' + a.slice(-4) : '—'
+  }
 
-    function shortAddr(a) {
-      return a ? a.slice(0, 6) + '…' + a.slice(-4) : '—'
-    }
+  function escapeHtml(s) {
+    const ENT = { '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;', '"': '&' + 'quot;', "'": '&' + '#39;' }
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ENT[c])
+  }
 
-    async function refresh() {
+  // -------------------------------------------------------------------------
+  // Actions — labels match the proof sequence in the page.
+  // -------------------------------------------------------------------------
+  const ACTIONS = {
+    grantRoot: 'Owner grants root authority of $0.60 to Agent A',
+    delegateAB: 'Agent A delegates $0.40 to Agent B — proposed, not yet accepted',
+    spendBeforeAccept: 'Agent B tries to spend $0.05 before accepting the delegation',
+    acceptAB: 'Agent B accepts the delegation proposed to it',
+    delegateBC: 'Agent B delegates $0.20 to Agent C',
+    acceptBC: 'Agent C accepts the delegation proposed to it',
+    attackA: 'Agent A tries to spend $0.25 — but $0.40 is reserved for B',
+    attackB: 'Agent B tries to spend $0.25 — but $0.20 is reserved for C',
+    spendA: 'Agent A spends $0.15 — inside its remaining headroom',
+    revokeRoot: 'Owner revokes the root authority',
+    attackAfterRevoke: 'Agent B tries to spend $0.05 after the root was revoked',
+  }
+
+  // Which capability an attempted transfer is aimed at, and how much.
+  // Used to draw the refusal ON the right envelope.
+  const ATTEMPTS = {
+    attackA: { agentKey: 'agentA', amount: 0.25 },
+    attackB: { agentKey: 'agentB', amount: 0.25 },
+    spendBeforeAccept: { agentKey: 'agentB', amount: 0.05 },
+    attackAfterRevoke: { agentKey: 'agentB', amount: 0.05 },
+  }
+
+  const REFUSAL_NOTES = {
+    attackA: 'A tried to move money that was already reserved for B. The reservation happened first, so the same money can never be spent twice.',
+    attackB: 'B tried to move money that was already reserved for C. One level down, the same reservation still holds.',
+    spendBeforeAccept: 'B tried to spend a delegation it had never accepted. A proposal is unsigned by the child until the child signs it onchain.',
+    attackAfterRevoke: 'The root authority was revoked. Every descendant authority dies with it, at every execution boundary.',
+  }
+
+  async function refresh() {
+    try {
       const res = await fetch('/api/state')
-      if (!res.ok) return
+      if (!res.ok) throw new Error('HTTP ' + res.status)
       const s = await res.json()
+      state.online = true
       render(s)
+    } catch (err) {
+      state.online = false
+      renderOffline(err)
     }
+  }
 
-    function render(s) {
-      $('chain-badge').textContent =
-        `${s.chain.name} · chainId ${s.chain.chainId} · block ${s.chain.blockNumber ?? '—'}`
-      $('contract-addr').textContent = shortAddr(s.contract)
+  function renderOffline(err) {
+    const badge = $('chain-badge')
+    badge.classList.add('down')
+    $('chain-badge-text').textContent = 'LOCAL NODE UNREACHABLE'
+    $('tree').innerHTML =
+      '<div class="state-block err">' +
+      '<div class="state-title">Chain unreachable</div>' +
+      '<p>Could not read <span class="mono">/api/state</span> (' + escapeHtml(err && err.message) +
+      '). Start the local demo server, then the board will reload itself.</p></div>'
+  }
 
-      $('v-liquid').textContent = eth(s.vault.liquid)
-      $('v-committed').textContent = eth(s.vault.committed)
-      $('v-available').textContent = eth(s.vault.available)
-      $('v-roots').textContent = s.vault.liveRoots
-      $('v-payee').textContent = eth(s.payeeBalance)
+  function render(s) {
+    const badge = $('chain-badge')
+    badge.classList.remove('down')
+    $('chain-badge-text').textContent =
+      `LOCAL HARDHAT EVM · chainId ${s.chain.chainId} · block ${s.chain.blockNumber ?? '—'}`
+    $('contract-addr').textContent = 'IntentraAuthority ' + shortAddr(s.contract)
+    $('board-contract').textContent =
+      'IntentraAuthority ' + s.contract + '  ·  Agent ID (local ERC-721 stand-in) ' + shortAddr(s.agentIdContract)
 
-      renderTree(s.capabilities)
-      renderLog(s.log)
+    $('v-liquid').textContent = eth(s.vault.liquid)
+    $('v-committed').textContent = eth(s.vault.committed)
+    $('v-available').textContent = eth(s.vault.available)
+    $('v-roots').textContent = s.vault.liveRoots + ' / ' + s.vault.totalRoots
+    $('v-payee').textContent = eth(s.payeeBalance)
+
+    const nodes = buildNodes(s.capabilities)
+    const refusal = deriveRefusal(s)
+
+    // Diff against the previous poll so the three motions fire once, on change.
+    const drawIds = new Set()
+    const greyIds = new Set()
+    for (const n of nodes) {
+      const prev = state.prevCaps.get(n.c.id)
+      const alloc = Number(n.c.totalAllocated)
+      if (prev && alloc > prev.alloc) drawIds.add(n.c.id)
+      if (n.grey && !(prev && prev.grey)) greyIds.add(n.c.id)
+      state.prevCaps.set(n.c.id, { alloc: alloc, grey: n.grey })
     }
+    const refusalChanged = !!refusal && refusal.key !== state.lastRefusalKey
+    state.lastRefusalKey = refusal ? refusal.key : null
 
-    function renderTree(caps) {
-      const el = $('tree')
-      if (!caps.length) {
-        el.innerHTML = '<div class="muted tiny">No capabilities yet — grant root authority to begin.</div>'
-        return
-      }
-      const byParent = {}
-      for (const c of caps) {
-        const p = c.parentId || 0
-        byParent[p] = byParent[p] || []
-        byParent[p].push(c)
-      }
-      let html = ''
-      const walk = (parentId, depth) => {
-        for (const c of byParent[parentId] || []) {
-          // A delegated capability is a PROPOSAL until the named child
-          // accepts it onchain. That state gets its own badge — it is not
-          // the same thing as "revoked" and it is not the same as "active".
-          const status = c.revoked
-            ? '<span class="node-status status-revoked">REVOKED</span>'
-            : !c.accepted
-              ? '<span class="node-status status-blocked">AWAITING ACCEPTANCE</span>'
-              : c.usable
-                ? '<span class="node-status status-active">ACTIVE</span>'
-                : '<span class="node-status status-blocked">BLOCKED</span>'
-          const headroom = Number(c.maxTotal) - Number(c.totalSpent) - Number(c.totalAllocated)
-          html += `
-            <div class="tree-node ${depth === 0 ? 'owner' : ''} ${c.revoked ? 'revoked' : (c.usable ? '' : 'dead')}"
-                 data-cap-id="${c.id}" data-usable="${c.usable}" data-revoked="${c.revoked}" data-accepted="${c.accepted}">
-              <div class="node-info">
-                <div class="node-name">${c.agentLabel} <span class="muted">· capability #${c.id}</span></div>
-                <div class="node-budget">
-                  max ${Number(c.maxTotal).toFixed(2)} · spent ${Number(c.totalSpent).toFixed(2)} ·
-                  reserved for children ${Number(c.totalAllocated).toFixed(2)} ·
-                  headroom ${headroom.toFixed(2)}
-                </div>
-                <div class="node-addr">${shortAddr(c.agent)} · Agent ID ${c.agentIdHeld ? 'verified' : 'MISSING'} ·
-                  ${c.accepted ? 'accepted' : 'not yet accepted'} · lineage ${c.lineage.join(' ← ')}</div>
-              </div>
-              ${status}
-            </div>`
-          if (depth < 4) {
-            html += '<div class="connector"></div>'
-            walk(c.id, depth + 1)
+    renderTree(nodes, refusal, s, drawIds, greyIds)
+    renderLog(s.log)
+
+    if (!state.firstRender) {
+      requestAnimationFrame(() => {
+        for (const id of drawIds) {
+          const z = document.querySelector('[data-cap-id="' + id + '"] .zone-alloc')
+          if (z) z.classList.add('draw')
+        }
+        for (const id of greyIds) {
+          const node = document.querySelector('[data-cap-id="' + id + '"]')
+          if (node) node.classList.add('greying')
+        }
+        if (refusalChanged) {
+          const node = document.querySelector('[data-cap-id="' + refusal.capId + '"]')
+          if (node) {
+            const track = node.querySelector('.env-track')
+            if (track) track.classList.add('shake')
+            const ov = node.querySelector('.ov-bar')
+            if (ov) ov.classList.add('ov-in')
           }
         }
+      })
+    }
+    state.firstRender = false
+  }
+
+  // -------------------------------------------------------------------------
+  // Tree building
+  // -------------------------------------------------------------------------
+  function buildNodes(caps) {
+    const byParent = new Map()
+    for (const c of caps) {
+      const p = c.parentId || 0
+      if (!byParent.has(p)) byParent.set(p, [])
+      byParent.get(p).push(c)
+    }
+    const nodes = []
+    const walk = (parentId, depth, ancestorGrey) => {
+      for (const c of byParent.get(parentId) || []) {
+        const grey = c.revoked || ancestorGrey
+        nodes.push({ c: c, depth: depth, grey: grey })
+        if (depth < 6) walk(c.id, depth + 1, grey)
       }
-      walk(0, 0)
+    }
+    walk(0, 0, false)
+    return nodes
+  }
+
+  // The most recent refusal on chain, resolved to the capability it hit.
+  function deriveRefusal(s) {
+    const log = s.log || []
+    if (!log.length) return null
+    const last = log[log.length - 1]
+    if (last.kind !== 'revert') return null
+    const m = String(last.line).match(/^([A-Za-z]+):\s*REVERTED/)
+    if (!m) return null
+    const action = m[1]
+    const meta = ATTEMPTS[action]
+    if (!meta) return null
+    const acct = s.accounts && s.accounts[meta.agentKey]
+    if (!acct) return null
+    const cap = (s.capabilities || []).find(
+      (c) => c.agent && acct.address && c.agent.toLowerCase() === acct.address.toLowerCase()
+    )
+    if (!cap) return null
+    const reason = String(last.line).split('REVERTED —')[1] || String(last.line)
+    const budget = /BUDGET_RESERVATION/.test(reason)
+    return {
+      action: action,
+      capId: cap.id,
+      amount: meta.amount,
+      reason: reason.trim(),
+      budget: budget,
+      key: action + ':' + cap.id + ':' + reason.trim(),
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Rendering
+  // -------------------------------------------------------------------------
+  function renderTree(nodes, refusal, s, drawIds, greyIds) {
+    const el = $('tree')
+
+    let html = ''
+    const owner = s.accounts && s.accounts.owner
+    html +=
+      '<div class="owner">' +
+        '<div class="owner-mark" aria-hidden="true"></div>' +
+        '<div class="owner-body">' +
+          '<div class="owner-title">Owner · human operator</div>' +
+          '<div class="node-meta">' +
+            '<span>' + escapeHtml(owner ? owner.address : '—') + '</span>' +
+            '<span>grants root authority</span>' +
+            '<span>may revoke any capability</span>' +
+            '<span>cannot delegate from the treasury</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+
+    if (!nodes.length) {
+      html +=
+        '<div class="state-block">' +
+          '<div class="state-title">No capabilities yet</div>' +
+          '<p>The treasury is unallocated. Step 01 grants root authority and opens the first envelope. ' +
+          'Until then there is nothing to reserve and nothing to refuse.</p>' +
+          '<svg viewBox="0 0 64 24" width="64" height="24" aria-hidden="true">' +
+          '<path d="M0 12H52M42 2l12 10-12 10" fill="none" stroke="currentColor" stroke-width="4"/></svg>' +
+        '</div>'
       el.innerHTML = html
+      return
     }
 
-    function renderLog(entries) {
-      const el = $('log')
-      el.innerHTML = entries.map((e) => `
-        <div class="log-line">
-          <span class="log-kind ${e.kind}">${e.kind}</span>
-          <span class="log-text">${escapeHtml(e.line)}</span>
-        </div>`).join('')
-      el.scrollTop = el.scrollHeight
+    for (const n of nodes) {
+      html += nodeHtml(n, refusal, drawIds, greyIds)
+    }
+    el.innerHTML = html
+  }
+
+  function nodeHtml(n, refusal, drawIds, greyIds) {
+    const c = n.c
+    const max = Number(c.maxTotal)
+    const spent = Number(c.totalSpent)
+    const alloc = Number(c.totalAllocated)
+    const free = Math.max(0, max - spent - alloc)
+    const pct = (v) => (max > 0 ? (v / max) * 100 : 0)
+
+    let statusClass = 'chip-active'
+    let statusText = 'ACTIVE'
+    if (c.revoked) {
+      statusClass = 'chip-dead'
+      statusText = 'REVOKED'
+    } else if (n.grey) {
+      statusClass = 'chip-dead'
+      statusText = 'REVOKED VIA ANCESTOR'
+    } else if (!c.accepted) {
+      statusClass = 'chip-proposal'
+      statusText = 'AWAITING ACCEPTANCE'
+    } else if (!c.usable) {
+      statusClass = 'chip-stop'
+      statusText = 'BLOCKED'
     }
 
-    function escapeHtml(s) {
-      const ENT = { '&': '&' + 'amp;', '<': '&' + 'lt;', '>': '&' + 'gt;', '"': '&' + 'quot;', "'": '&' + '#39;' }
-      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ENT[c])
-    }
+    const nodeClass = c.revoked ? 'revoked' : !c.accepted ? 'proposal' : !c.usable ? 'blocked' : ''
+    const showTag = (p) => p >= 13
+    const spentPct = pct(spent)
+    const allocPct = pct(alloc)
+    const freePct = pct(free)
 
-    async function act(action, label) {
-      const btn = $('act-' + action)
-      if (btn) btn.disabled = true
-      $('result').innerHTML = `<div class="result-line">Broadcasting ${escapeHtml(label)}…</div>`
-      try {
-        const res = await fetch('/api/act', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action }),
-        })
-        const data = await res.json()
-        lastResult = data
-        if (data.ok) {
-          $('result').innerHTML = `
-            <div class="result-line ok">
-              ✓ ${escapeHtml(label)} — mined in block ${data.blockNumber}<br />
-              tx <span class="mono">${escapeHtml(data.txHash)}</span>
-            </div>`
-        } else {
-          $('result').innerHTML = `
-            <div class="result-line revert">
-              ✗ ${escapeHtml(label)} — REVERTED by the contract<br />
-              reason: <b>${escapeHtml(data.error)}</b>
-            </div>`
-        }
-      } catch (err) {
-        $('result').innerHTML = `<div class="result-line revert">request failed: ${escapeHtml(err.message)}</div>`
-      } finally {
-        if (btn) btn.disabled = false
-        await refresh()
+    let zones =
+      '<div class="zone zone-spent" style="width:' + spentPct.toFixed(3) + '%">' +
+        (showTag(spentPct) ? '<span class="zone-tag">SPENT ' + spent.toFixed(2) + '</span>' : '') +
+      '</div>' +
+      '<div class="zone zone-alloc' + (drawIds.has(c.id) ? ' draw' : '') + '" style="width:' + allocPct.toFixed(3) + '%">' +
+        (showTag(allocPct) ? '<span class="zone-tag">RESERVED ' + alloc.toFixed(2) + '</span>' : '') +
+      '</div>' +
+      '<div class="zone zone-free" style="width:' + freePct.toFixed(3) + '%">' +
+        (showTag(freePct) ? '<span class="zone-tag">FREE ' + free.toFixed(2) + '</span>' : '') +
+      '</div>'
+
+    // The refusal graphic — drawn on the capability the attempt hit.
+    let refusalHtml = ''
+    let stopWall = ''
+    if (refusal && refusal.capId === c.id) {
+      if (refusal.budget) {
+        // The attempted allocation physically overflows the envelope and is
+        // cut off by a hard stop at the boundary.
+        stopWall = '<div class="env-stop" aria-hidden="true"></div>'
+        const overflow = Math.max(0, refusal.amount - free)
+        refusalHtml =
+          '<div class="refusal">' +
+            '<div class="ov-bar">' +
+              '<div class="ov-plate">' +
+                '<div class="ov-title">Budget_Reservation</div>' +
+                '<div class="ov-sub">budget reserved for children</div>' +
+                '<div class="ov-sub">attempted ' + refusal.amount.toFixed(2) +
+                  ' · free ' + free.toFixed(2) + ' · over by ' + overflow.toFixed(2) + ' BNB</div>' +
+              '</div>' +
+            '</div>' +
+            '<p class="ov-note">' + escapeHtml(REFUSAL_NOTES[refusal.action] || '') + '</p>' +
+          '</div>'
+      } else {
+        stopWall = '<div class="env-gate" aria-hidden="true"></div>'
+        refusalHtml =
+          '<div class="refusal">' +
+            '<div class="gate-bar">' +
+              '<div class="gate-title">Stop — ' + escapeHtml(refusal.reason.split(':')[0].toLowerCase()) + '</div>' +
+              '<div class="gate-sub">' + escapeHtml(refusal.reason) + '</div>' +
+            '</div>' +
+            '<p class="gate-note">' + escapeHtml(REFUSAL_NOTES[refusal.action] || '') + '</p>' +
+          '</div>'
       }
     }
 
-    const ACTIONS = {
-      grantRoot: 'Owner grants root authority of $0.60 to Agent A',
-      delegateAB: 'Agent A delegates $0.40 to Agent B — proposed, not yet accepted',
-      spendBeforeAccept: 'Agent B tries to spend $0.05 before accepting the delegation',
-      acceptAB: 'Agent B accepts the delegation proposed to it',
-      delegateBC: 'Agent B delegates $0.20 to Agent C',
-      acceptBC: 'Agent C accepts the delegation proposed to it',
-      attackA: 'Agent A tries to spend $0.25 — but $0.40 is reserved for B',
-      attackB: 'Agent B tries to spend $0.25 — but $0.20 is reserved for C',
-      spendA: 'Agent A spends $0.15 — inside its remaining headroom',
-      revokeRoot: 'Owner revokes the root authority',
-      attackAfterRevoke: 'Agent B tries to spend $0.05 after the root was revoked',
-    }
+    const lineage = (c.lineage || []).join(' ← ')
+    const agentIdText = c.agentIdHeld
+      ? 'Agent ID (local ERC-721 stand-in): verified'
+      : 'Agent ID (local ERC-721 stand-in): MISSING'
 
-    for (const [action, label] of Object.entries(ACTIONS)) {
-      const btn = $('act-' + action)
-      if (btn) btn.addEventListener('click', () => act(action, label))
-    }
+    const facts =
+      '<div class="facts greyable">' +
+        '<div class="fact"><span class="fact-k">Spent</span><span class="fact-v">' + spent.toFixed(2) + ' BNB</span></div>' +
+        '<div class="fact"><span class="fact-k">Reserved for children</span><span class="fact-v">' + alloc.toFixed(2) + ' BNB</span></div>' +
+        '<div class="fact"><span class="fact-k">Free now</span><span class="fact-v">' + free.toFixed(2) + ' BNB</span></div>' +
+        '<div class="fact"><span class="fact-k">Max total</span><span class="fact-v">' + max.toFixed(2) + ' BNB</span></div>' +
+        '<div class="fact"><span class="fact-k">Max per action</span><span class="fact-v">' + Number(c.maxPerAction).toFixed(2) + ' BNB</span></div>' +
+        '<div class="fact"><span class="fact-k">May delegate</span><span class="fact-v">' + (c.canDelegate ? 'YES' : 'NO') + '</span></div>' +
+      '</div>'
 
-    $('act-reset').addEventListener('click', async () => {
-      const btn = $('act-reset')
-      btn.disabled = true
-      $('result').innerHTML = '<div class="result-line">Deploying a fresh contract set…</div>'
+    return (
+      '<div class="node ' + nodeClass + (greyIds.has(c.id) ? ' greying' : '') + '" ' +
+        'style="--depth:' + n.depth + '" ' +
+        'data-cap-id="' + c.id + '" data-usable="' + c.usable + '" data-revoked="' + c.revoked + '" data-accepted="' + c.accepted + '">' +
+        '<div class="elbow" aria-hidden="true"></div>' +
+        '<div class="node-body">' +
+          '<div class="node-head">' +
+            '<div class="node-name">' + escapeHtml(c.agentLabel) + '</div>' +
+            '<span class="node-cap">#' + c.id + '</span>' +
+            '<span class="chip ' + statusClass + '">' + statusText + '</span>' +
+          '</div>' +
+          '<div class="env-stage">' +
+            '<div class="env-left greyable">' +
+              '<div class="env-track" role="img" aria-label="Envelope for ' + escapeHtml(c.agentLabel) +
+                ': spent ' + spent.toFixed(2) + ', reserved for children ' + alloc.toFixed(2) +
+                ', free ' + free.toFixed(2) + ', of ' + max.toFixed(2) + ' BNB total authority">' +
+                zones +
+                stopWall +
+              '</div>' +
+              '<div class="env-scale"><span>0.00</span><span>' + max.toFixed(2) + ' BNB authority</span></div>' +
+            '</div>' +
+            '<div class="env-lane">' +
+              refusalHtml +
+              facts +
+            '</div>' +
+          '</div>' +
+          '<div class="node-meta greyable">' +
+            '<span>' + escapeHtml(c.agent) + '</span>' +
+            '<span' + (c.agentIdHeld ? '' : ' class="warn"') + '>' + escapeHtml(agentIdText) + '</span>' +
+            '<span>' + (c.accepted ? 'accepted onchain' : 'PROPOSAL — unsigned by the child') + '</span>' +
+            (c.acceptedAt ? '<span>accepted at ' + escapeHtml(String(c.acceptedAt)) + '</span>' : '') +
+            '<span>lineage ' + escapeHtml(lineage) + '</span>' +
+            '<span>root #' + c.rootId + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    )
+  }
+
+  function renderLog(entries) {
+    const el = $('log')
+    if (!entries || !entries.length) {
+      el.innerHTML = '<div class="log-line"><span class="log-kind">INFO</span><span class="log-text">No events yet.</span></div>'
+      return
+    }
+    el.innerHTML = entries.map((e) => (
+      '<div class="log-line">' +
+        '<span class="log-kind ' + escapeHtml(e.kind) + '">' + escapeHtml(String(e.kind).toUpperCase()) + '</span>' +
+        '<span class="log-text">' + escapeHtml(e.line) + '</span>' +
+      '</div>'
+    )).join('')
+    el.scrollTop = el.scrollHeight
+  }
+
+  // -------------------------------------------------------------------------
+  // Actions
+  // -------------------------------------------------------------------------
+  async function act(action, label) {
+    const btn = $('act-' + action)
+    if (btn) btn.disabled = true
+    $('result').innerHTML =
+      '<div class="result-line pending">' +
+        '<div class="result-verdict">Broadcasting</div>' +
+        '<div class="result-detail">' + escapeHtml(label) + '…</div>' +
+      '</div>'
+    try {
+      const res = await fetch('/api/act', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action }),
+      })
+      const data = await res.json()
+      lastResult = data
+      if (data.ok) {
+        $('result').innerHTML =
+          '<div class="result-line ok">' +
+            '<div class="result-verdict">Mined</div>' +
+            '<div class="result-detail">' + escapeHtml(label) + '<br />block ' + data.blockNumber +
+            '<br />tx ' + escapeHtml(data.txHash) + '</div>' +
+          '</div>'
+      } else {
+        $('result').innerHTML =
+          '<div class="result-line revert">' +
+            '<div class="result-verdict">Refused</div>' +
+            '<div class="result-detail">' + escapeHtml(label) +
+            '<br />reason: ' + escapeHtml(data.error) + '</div>' +
+          '</div>'
+      }
+    } catch (err) {
+      $('result').innerHTML =
+        '<div class="result-line revert">' +
+          '<div class="result-verdict">Failed</div>' +
+          '<div class="result-detail">request failed: ' + escapeHtml(err.message) + '</div>' +
+        '</div>'
+    } finally {
+      if (btn) btn.disabled = false
+      await refresh()
+    }
+  }
+
+  for (const [action, label] of Object.entries(ACTIONS)) {
+    const btn = $('act-' + action)
+    if (btn) btn.addEventListener('click', () => act(action, label))
+  }
+
+  $('act-reset').addEventListener('click', async () => {
+    const btn = $('act-reset')
+    btn.disabled = true
+    $('result').innerHTML =
+      '<div class="result-line pending">' +
+        '<div class="result-verdict">Redeploying</div>' +
+        '<div class="result-detail">Deploying a fresh contract set…</div>' +
+      '</div>'
+    try {
       const res = await fetch('/api/reset', { method: 'POST' })
       if (!res.ok) {
-        $('result').innerHTML = `<div class="result-line revert">reset failed (HTTP ${res.status})</div>`
+        $('result').innerHTML =
+          '<div class="result-line revert">' +
+            '<div class="result-verdict">Failed</div>' +
+            '<div class="result-detail">reset failed (HTTP ' + res.status + ')</div>' +
+          '</div>'
         btn.disabled = false
         return
       }
-      $('result').innerHTML = ''
+      state.prevCaps = new Map()
+      state.lastRefusalKey = null
+      state.firstRender = true
+      $('result').innerHTML =
+        '<div class="state-block">' +
+          '<div class="state-title">Fresh chain</div>' +
+          '<p>Contracts redeployed and the vault refunded. The board is empty again — start at step 01.</p>' +
+        '</div>'
       await refresh()
+    } catch (err) {
+      $('result').innerHTML =
+        '<div class="result-line revert">' +
+          '<div class="result-verdict">Failed</div>' +
+          '<div class="result-detail">reset failed: ' + escapeHtml(err.message) + '</div>' +
+        '</div>'
+    } finally {
       btn.disabled = false
-    })
+    }
+  })
 
-    refresh()
-    setInterval(refresh, 4000)
-  </script>
+  refresh()
+  setInterval(refresh, 4000)
+</script>
 </body>
 </html>
