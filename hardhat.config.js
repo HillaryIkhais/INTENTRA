@@ -21,5 +21,10 @@ module.exports = {
       chainId: 97,
       accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
     },
+    bscMainnet: {
+      url: 'https://bsc-dataseed.binance.org',
+      chainId: 56,
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+    },
   },
 }

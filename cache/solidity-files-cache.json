@@ -1,0 +1,80 @@
+{
+  "_format": "hh-sol-cache-2",
+  "files": {
+    "/Users/ikhaisoshuare/Downloads/HOBBY/intentra-bnb/contracts/IntentraAuthority.sol": {
+      "lastModificationDate": 1796505663777,
+      "contentHash": "46abccc57de0d2c4b1b9110a712d1baa",
+      "sourceName": "contracts/IntentraAuthority.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "IERC721",
+        "IntentraAuthority"
+      ]
+    },
+    "/Users/ikhaisoshuare/Downloads/HOBBY/intentra-bnb/contracts/LocalAgentIdMock.sol": {
+      "lastModificationDate": 1796505663777,
+      "contentHash": "36c3a065445aff7127466e87041891d2",
+      "sourceName": "contracts/LocalAgentIdMock.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "LocalAgentIdMock"
+      ]
+    }
+  }
+}
