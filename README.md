@@ -1,91 +1,49 @@
-# INTENTRA on BNB Chain — recursive non-escalating authority for AI agents
+# INTENTRA — a treasury where one agent cannot spend what it already promised to another
 
-**Hackathon:** Binance Agent ID  
-**Deadline:** December 9, 9:00am WAT  
-**Prize pool:** $60,000 total rewards ($10,000 first in each of two award pools)  
-**Status:** Build (per cross-competition register priority #3)
+You run several autonomous agents on one treasury. Agent A is authorized to spend up to $100. It delegates $60 to Agent B for purchasing and $40 to Agent C for research. Agent A then tries to spend $50 on infrastructure. It should be refused — only $40 remains available to it after the reservations to B and C. On most systems, it is not refused. The parent can over-commit because children's reservations are not checked against the parent's remaining authority.
 
-## The problem
+## What is happening today
 
-AgentMandate already offers Agent ID-gated payment mandates, spending caps, budgets, expiry and revocation. We cannot beat it by making another capped wallet.
+An operator funds a shared treasury and delegates budget slices to autonomous agents. Each agent has its own cap, but nothing prevents the parent from promising money it has already reserved for its children. A single budget gets committed twice. The operator faces failed payments, excess commitments, and manual reconciliation to discover who spent what and why the treasury is short.
 
-**INTENTRA's distinction:** AgentMandate controls what *one appointed agent* can spend. INTENTRA enforces what an *entire hierarchy of agents* may collectively commit — preventing double commitment across nested delegations.
+## Who experiences this
 
-```
-Owner --$100--> Agent A --$60--> Agent B --$40--> Agent C
+Businesses and operators running multiple autonomous agents that delegate work to other agents — for example, procurement, research, and purchasing agents sharing one treasury. Anyone managing agent teams where authority nests and money moves without a human approving every transfer.
 
-Agent A attempts to spend $50 while $60 is reserved for B.  -> BLOCKED
-Agent B attempts to spend $30 while $40 is reserved for C.  -> BLOCKED
-Owner revokes A; B and C lose their inherited authority.     -> TRANSITIVE REVOCATION
-```
+## What it costs them
 
-## What was built
+Duplicate commitments drain the treasury. A child agent spends money its parent had already earmarked elsewhere. Revoking an agent does not automatically disable the descendants it delegated to, so orphaned authority stays live. The operator reconciles by hand instead of relying on the contract to enforce what each agent may collectively commit.
 
-This is a Solidity port of the INTENTRA NEAR contract (recursive capability attenuation, aggregate budget reservation, transitive revocation, vault accounting) with Agent ID (ERC-721) integrated into the authorization path.
+## What INTENTRA changes
 
-The NEAR implementation is the foundation:
-- 41 contract tests passing (24 inline + 9 sandbox + 8 adversarial/property)
-- 25/25 independent RPC verification checks on live testnet
-- Deployed testnet contract: `intentra-hb26-v9-owner.testnet`
-- TLA+ formal specification proving 5 theorems
+INTENTRA reserves delegated budgets against the parent's remaining authority. When a parent delegates to a child, the child's budget is atomically reserved from the parent's available authority. A parent cannot spend money it has already committed to its children. A child cannot expand its inherited permissions. Revoking an ancestor disables the authority inherited by every descendant — transitively and immediately.
 
-## Key invariant
+The mechanism is one invariant: an agent's total spent plus total allocated must never exceed its maximum total, and its total allocated must equal the sum of its live children's maximum totals. The contract enforces this at every delegation and every transfer.
 
-For every capability P:
-```
-P.total_spent + P.total_allocated <= P.max_total
-P.total_allocated == sum(live direct children max_total)
-```
+## Why BNB Chain and Agent ID
 
-For the vault:
-```
-vault_committed == sum(outstanding authority of live roots) + sum(pending executions)
-vault_available == max(0, vault_liquid - vault_committed)
-```
+BNB Chain provides the shared treasury and enforces transfers onchain — no off-chain ledger that can drift from reality. Agent ID establishes which agents are eligible to receive delegated financial authority. Only verified Agent ID holders may join the delegation tree, and enforcement happens at the contract boundary, not as a badge displayed after the fact. Removing BNB Chain removes the treasury that makes the accounting real; removing Agent ID leaves admission to the delegation tree unverifiable.
 
-## Contract methods
+## How the user experiences it
 
-| Method | Caller | Purpose |
-|--------|--------|---------|
-| `grantRoot` | owner only | Create root capability, reserve vault authority |
-| `delegate` | parent agent only | Create attenuated child, reserve budget atomically |
-| `executeTransfer` | capability agent only | Authorized transfer with replay protection |
-| `revoke` | owner / agent / ancestor | Invalidate capability (transitively affects descendants) |
-| `getCapability` / `getLineage` | anyone | Inspect authority |
-| `getVault` / `getStats` | anyone | Inspect vault conservation |
-| `isAgentIDHolder` | anyone | Check Agent ID ERC-721 holder |
-| `registerAgentIDToken` | owner only | Register Agent ID token for an agent |
+1. The owner creates a team and funds the treasury on BNB Chain.
+2. The team lead delegates budget slices to verified worker agents — each delegation atomically reserves authority from the parent.
+3. A worker agent requests a transfer within its reserved authority; the contract checks the reservation and executes or reverts.
+4. The owner views the delegation tree: every node, its reserved and spent amounts, and its Agent ID verification status.
+5. Revoking an intermediate agent releases its unused authority back to the parent and disables every descendant beneath it.
 
-## Agent ID integration
+## What you can verify
 
-Only addresses holding a valid Self Agent ID (ERC-721) may be assigned as capability agents. The `registerAgentIDToken` function maps Agent ID token IDs to agent addresses during setup. In the live deployment, this connects to the official Agent ID ERC-721 on BNB Chain.
+The delegation tree, reservations, and transfers are all readable from the deployed contract. Every state change — grant, delegate, execute, revoke — is an onchain transaction. The vault accounting invariant (committed equals outstanding root authority plus pending executions) can be checked by anyone against the contract state. INTENTRA does not hide accounting behind a dashboard; the contract is the source of truth.
 
-## Binance eligibility
+## How to use it
 
-- ✅ Existing project permitted (ports NEAR logic to BNB Chain)
-- ✅ Deployed BNB Chain contract required (compile + deploy via Hardhat)
-- ✅ Verified, open-source code on BscScan
-- ✅ Genuine Agent ID integration (ERC-721 in authorization path)
-- ⚠️ Innovation Award requires 30+ distinct Agent ID-holder addresses interacting with submitted contracts
-
-## Getting started
+Compile and test locally:
 
 ```bash
-cd /Users/ikhaisoshuare/Downloads/HOBBY/intentra-bnb
 npm install
 npx hardhat compile
 npx hardhat test
 ```
 
-## Test results
-
-Hardhat tests cover:
-- grantRoot (owner-only, validation, creation)
-- delegate (parent-only, attenuation, aggregate reservation, double-commitment block)
-- executeTransfer (agent-only, replay protection, per-action limits, budget guard)
-- revoke (authorization, transitive invalidation, double-revoke)
-- vault accounting (committed tracking, release on revoke)
-
-## The differentiation
-
-This is not simply resubmitting old work. It is taking the strongest existing implementation (NEAR, 41 tests, live testnet evidence) and bringing its central invariant — **non-escalating recursive authority with double-commitment prevention** — into the BNB Chain ecosystem with Agent ID integration.
+Deploy to BNB Chain and interact with the deployed contract addresses. The interface lets you create a team, delegate to verified Agent ID holders, execute authorized transfers, and revoke authority — with every action reflected in onchain state.
