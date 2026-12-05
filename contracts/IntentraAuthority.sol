@@ -498,6 +498,15 @@ contract IntentraAuthority {
 
         if (wasRoot) {
             _releaseRoot(capabilityId);
+        } else {
+            // Release child's unused allocation back to parent so the parent
+            // can re-delegate it to another child.
+            Capability storage parent = capabilities[cap.parentId];
+            uint256 unspent = cap.maxTotal - cap.totalSpent;
+            if (unspent > 0) {
+                parent.totalAllocated -= unspent;
+                capabilities[cap.parentId] = parent;
+            }
         }
 
         emit Revoke(capabilityId, reason);

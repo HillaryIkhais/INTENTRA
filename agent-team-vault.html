@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <title>INTENTRA — Treasury Envelope</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121212'/%3E%3Crect x='5' y='7' width='22' height='18' fill='%23F1EEE4'/%3E%3Crect x='5' y='7' width='14' height='18' fill='%23FF5A1F'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="src/fonts.css" />
   <style>
     /* =========================================================================
@@ -166,10 +167,10 @@
     .chip-dead { background: var(--ink); color: var(--paper); }
 
     /* envelope ------------------------------------------------------------ */
-    .env-stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: 0; align-items: start; }
+    .env-stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 0; align-items: start; }
     .env-left { min-width: 0; }
     .env-track {
-      position: relative; display: flex; height: 64px;
+      position: relative; display: flex; height: 80px;
       border: var(--rule) solid var(--ink); background: var(--paper);
     }
     .zone { position: relative; height: 100%; overflow: hidden; display: flex; align-items: center; }
@@ -190,19 +191,19 @@
 
     /* the hard wall at the envelope boundary */
     .env-stop {
-      position: absolute; left: 100%; top: -10px; bottom: -10px; width: 10px; margin-left: -5px;
+      position: absolute; left: 100%; top: -14px; bottom: -14px; width: 12px; margin-left: -6px;
       background: var(--stop); border-left: var(--rule) solid var(--ink); border-right: var(--rule) solid var(--ink);
       z-index: 6;
     }
     .env-gate {
-      position: absolute; left: 0; top: -10px; bottom: -10px; width: 10px;
+      position: absolute; left: 0; top: -14px; bottom: -14px; width: 12px;
       background: var(--stop); border-left: var(--rule) solid var(--ink); border-right: var(--rule) solid var(--ink);
       z-index: 6;
     }
 
     /* lane: facts + refusal graphic */
-    .env-lane { padding-left: 18px; min-width: 0; }
-    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+    .env-lane { min-width: 0; }
+    .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; padding-left: 18px; }
     .fact { border-top: 2px solid var(--ink); padding-top: 4px; }
     .fact-k { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
     .fact-v { display: block; font-family: 'Space Mono', monospace; font-size: 15px; font-weight: 700; }
@@ -216,22 +217,26 @@
     /* refusal: overflow stop + gate */
     .refusal { position: relative; margin-bottom: 12px; }
     .ov-bar {
-      position: relative; height: 76px; border: var(--rule) solid var(--ink);
+      position: relative; height: 80px; margin-left: 6px;
+      border: var(--rule) solid var(--ink);
       background-color: var(--paper);
-      background-image: repeating-linear-gradient(45deg, var(--stop) 0 6px, var(--paper) 6px 12px);
+      background-image: repeating-linear-gradient(45deg, var(--stop) 0 7px, var(--paper) 7px 14px);
     }
     .ov-plate {
-      position: absolute; left: 6px; top: 6px; bottom: 6px; width: max-content; max-width: calc(100% - 12px);
+      position: absolute; left: 7px; top: 7px; bottom: 7px; width: max-content; max-width: calc(100% - 28px);
       background: var(--paper); border: 2px solid var(--ink); padding: 6px 10px;
       display: flex; flex-direction: column; justify-content: center; gap: 2px;
     }
-    .ov-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(13px, 1.35vw, 21px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05; }
+    .ov-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(11px, 1.35vw, 19px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05; }
     .ov-sub { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; }
-    .ov-note { font-size: 12px; line-height: 1.35; max-width: 46ch; }
-    .gate-bar { border: var(--rule) solid var(--stop); background: var(--paper); padding: 8px 10px; }
-    .gate-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(12px, 1.2vw, 18px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; }
+    .ov-note { font-size: 12px; line-height: 1.35; max-width: 46ch; margin: 8px 0 0 24px; }
+    .gate-bar {
+      border: var(--rule) solid var(--stop); background: var(--paper); padding: 8px 10px;
+      margin-left: 6px; min-height: 80px; display: flex; flex-direction: column; justify-content: center;
+    }
+    .gate-title { font-family: 'Archivo Black', Impact, sans-serif; font-size: clamp(11px, 1.2vw, 18px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; }
     .gate-sub { font-family: 'Space Mono', monospace; font-size: 11px; font-weight: 700; margin-top: 2px; }
-    .gate-note { font-size: 12px; line-height: 1.35; margin-top: 4px; max-width: 48ch; }
+    .gate-note { font-size: 12px; line-height: 1.35; margin: 8px 0 0 24px; max-width: 48ch; }
 
     /* states on the envelope */
     .node.proposal .zone-spent,
@@ -641,6 +646,11 @@
     attackAfterRevoke: 'The root authority was revoked. Every descendant authority dies with it, at every execution boundary.',
   }
 
+  // The board splits a row into [envelope | lane] at 1.35fr : 1fr, so one
+  // unit of the envelope is 1.35 units of the lane. The refusal bar is drawn
+  // in the lane but sized on the ENVELOPE's scale.
+  const LANE_SCALE = 1.35
+
   async function refresh() {
     try {
       const res = await fetch('/api/state')
@@ -862,12 +872,15 @@
     if (refusal && refusal.capId === c.id) {
       if (refusal.budget) {
         // The attempted allocation physically overflows the envelope and is
-        // cut off by a hard stop at the boundary.
+        // cut off by a hard stop at the boundary. The bar is drawn on the
+        // ENVELOPE's scale: its width is the attempted amount as a fraction
+        // of this capability's total authority.
         stopWall = '<div class="env-stop" aria-hidden="true"></div>'
         const overflow = Math.max(0, refusal.amount - free)
+        const barPct = max > 0 ? (refusal.amount / max) * LANE_SCALE * 100 : 0
         refusalHtml =
           '<div class="refusal">' +
-            '<div class="ov-bar">' +
+            '<div class="ov-bar" style="width:' + barPct.toFixed(2) + '%">' +
               '<div class="ov-plate">' +
                 '<div class="ov-title">Budget_Reservation</div>' +
                 '<div class="ov-sub">budget reserved for children</div>' +

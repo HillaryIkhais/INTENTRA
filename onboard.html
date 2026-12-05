@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>INTENTRA — Agent ID Onboarding</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/viem@2@umd"></script>
-  <script src="https://cdn.jsdelivr.net/npm/wagmi@2@umd"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
     body { font-family: 'Inter', sans-serif; background: #0b0c10; color: #e8eaed; }
@@ -43,6 +41,27 @@
   </header>
 
   <main class="flex-1 max-w-7xl mx-auto px-4 py-8">
+    <!-- Contract Status -->
+    <section id="contract-status-section" class="mb-8">
+      <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
+        <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full" id="deploy-status-dot"></span>
+          <span id="deploy-status-text">Contract not deployed</span>
+        </h2>
+        <p class="text-[#94a3b8] text-sm mb-4" id="deploy-status-detail">
+          Deploy INTENTRA to BNB Chain mainnet before onboarding holders.
+        </p>
+        <div class="flex items-center justify-between p-3 bg-[#1c1d24] rounded border border-[#272830] mb-4">
+          <span class="text-sm text-[#94a3b8]">Contract address</span>
+          <span id="contract-addr-display" class="text-xs mono text-[#e8eaed] truncate max-w-xs">—</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-[#1c1d24] rounded border border-[#272830]">
+          <span class="text-sm text-[#94a3b8]">Your role</span>
+          <span id="user-role-badge" class="text-xs mono font-bold text-[#f87171]">Not connected</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Agent ID Verification -->
     <section id="agent-id-section" class="hidden mb-8">
       <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
@@ -94,10 +113,10 @@
             <button id="refresh-vault" class="mt-3 w-full px-3 py-1.5 text-xs border border-[#272830] rounded hover:bg-[#1c1d24] text-[#94a3b8]">Refresh</button>
           </div>
 
-          <!-- Create root -->
-          <div class="bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+          <!-- Create root (owner only) -->
+          <div id="create-root-section" class="hidden bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
             <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Create Root Authority</h3>
-            <p class="text-xs text-[#94a3b8] mb-3">Grant yourself root authority with a budget</p>
+            <p class="text-xs text-[#94a3b8] mb-3">Grant yourself root authority with a budget (owner only)</p>
             <input id="root-amount" type="text" placeholder="Amount (BNB)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <input id="root-max-action" type="text" placeholder="Max per action (BNB)" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <button id="create-root-btn" class="w-full px-3 py-2 bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded text-xs text-[#22d3ee] hover:bg-[#22d3ee]/20 text-black font-semibold">Create Root</button>
@@ -120,7 +139,8 @@
         <h2 class="text-lg font-bold mb-4">Your Interaction Count</h2>
         <p class="text-[#94a3b8] text-sm mb-4">
           Each on-chain transaction with INTENTRA counts toward the 30-holder
-          Innovation Award threshold. Your transactions are recorded publicly.
+          Innovation Award threshold. This counter tracks your session's
+          interactions; unique holders are counted on-chain by the grantor.
         </p>
         <div class="flex items-center gap-4">
           <div class="text-3xl font-bold text-[#e8eaed] mono" id="interaction-count">0</div>
@@ -147,7 +167,7 @@
       chainId: 56,
       rpcUrl: 'https://bsc-dataseed.binance.org',
       // Set this to the deployed INTENTRA contract address after deployment
-      contractAddress: '__CONTRACT_ADDRESS__',
+      contractAddress: null,
       // Official Binance Agent ID ERC-721 contract
       agentIdNft: '0x60b9262456de011f7d15a54cdd8c48baaa8b022f',
     };
@@ -157,6 +177,7 @@
     ];
 
     const INTENTRA_ABI = [
+      'function owner() external view returns (address)',
       'function grantRoot(address agent, uint256 maxTotal, uint256 maxPerAction, string[] calldata allowedActions, string[] calldata allowedAssets, string[] calldata prohibitedActions, address[] calldata allowedRecipients, bool canDelegate, uint256 expiresAt) external returns (uint256)',
       'function delegate(uint256 parentId, address childAgent, uint256 maxTotal, uint256 maxPerAction, string[] calldata allowedActions, string[] calldata allowedAssets, string[] calldata prohibitedActions, address[] calldata allowedRecipients, bool canDelegate, uint256 expiresAt) external returns (uint256)',
       'function acceptDelegation(uint256 delegationId) external returns (uint256)',
@@ -170,15 +191,7 @@
     // State
     let walletClient, publicClient, currentAddress = null;
     let interactionCount = 0;
-
-    // Wagmi config
-    const { createConfig, http, createStorage } = window.wagmi;
-    const { createWalletClient, custom } = window.viem;
-
-    const config = createConfig({
-      chains: [{ id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, blockExplorers: { default: { name: 'BscScan', url: 'https://bscscan.com' } } }],
-      storage: createStorage({ key: 'intentra-onboard' }),
-    });
+    let contractOwner = null;
 
     async function init() {
       if (!window.ethereum) {
@@ -194,19 +207,17 @@
 
       // Check if already connected
       try {
-        const { getAccount } = window.wagmi;
-        const account = getAccount(config);
-        if (account.connected && account.address) {
-          await setupWallet(account.address);
+        if (window.ethereum.selectedAddress) {
+          currentAddress = window.ethereum.selectedAddress;
+          await setupWallet(currentAddress);
         }
       } catch (e) {
-        // Wagmi v2 API may differ, fall back to manual
+        // Fall back to manual connection
       }
     }
 
     async function connectWallet() {
       try {
-        const { request } = window.viem;
         const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
         currentAddress = accounts[0];
         await setupWallet(currentAddress);
@@ -221,10 +232,10 @@
       document.getElementById('connect-btn').classList.add('bg-[#94a3b8]', 'text-black');
       document.getElementById('connect-btn').classList.remove('btn-gold');
 
-      walletClient = createWalletClient({
+      walletClient = window.viem.createWalletClient({
         account: address,
         chain: { id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 } },
-        transport: custom(window.ethereum),
+        transport: window.viem.custom(window.ethereum),
       });
 
       publicClient = window.viem.createPublicClient({
@@ -238,7 +249,52 @@
 
       document.getElementById('agent-id-section').classList.remove('hidden');
       await verifyAgentId();
+      await checkContractDeployed();
       await refreshVault();
+    }
+
+    async function checkContractDeployed() {
+      const addrEl = document.getElementById('contract-addr-display');
+      const statusDot = document.getElementById('deploy-status-dot');
+      const statusText = document.getElementById('deploy-status-text');
+      const statusDetail = document.getElementById('deploy-status-detail');
+      const roleBadge = document.getElementById('user-role-badge');
+
+      if (!CONFIG.contractAddress) {
+        addrEl.textContent = 'Not configured';
+        addrEl.className = 'text-xs mono text-[#f87171] truncate max-w-xs';
+        statusDot.className = 'w-2 h-2 rounded-full bg-[#f87171]';
+        statusText.textContent = 'Contract not deployed';
+        statusDetail.textContent = 'Set CONFIG.contractAddress in onboard.html after deploying to BNB Chain mainnet.';
+        document.getElementById('contract-section').classList.add('hidden');
+        return;
+      }
+
+      addrEl.textContent = CONFIG.contractAddress.slice(0, 6) + '…' + CONFIG.contractAddress.slice(-4);
+      addrEl.className = 'text-xs mono text-[#e8eaed] truncate max-w-xs';
+      statusDot.className = 'w-2 h-2 rounded-full bg-[#4ade80]';
+      statusText.textContent = 'Contract deployed';
+      statusDetail.textContent = 'INTENTRA is live on BNB Chain mainnet.';
+
+      try {
+        contractOwner = await publicClient.readContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'owner',
+        });
+        const isOwner = contractOwner.toLowerCase() === currentAddress.toLowerCase();
+        roleBadge.textContent = isOwner ? 'OWNER' : 'Holder';
+        roleBadge.className = isOwner
+          ? 'text-xs mono font-bold text-[#4ade80]'
+          : 'text-xs mono font-bold text-[#22d3ee]';
+
+        // Show create-root only for owner
+        document.getElementById('create-root-section').classList.toggle('hidden', !isOwner);
+        document.getElementById('contract-section').classList.remove('hidden');
+      } catch (err) {
+        addLog('warn', `Could not read contract owner: ${err.message}`);
+        document.getElementById('contract-section').classList.remove('hidden');
+      }
     }
 
     async function verifyAgentId() {
@@ -260,7 +316,9 @@
         if (balance > 0) {
           badge.textContent = 'VERIFIED ✓';
           badge.className = 'text-xs mono font-bold text-[#4ade80]';
-          document.getElementById('contract-section').classList.remove('hidden');
+          if (CONFIG.contractAddress) {
+            document.getElementById('contract-section').classList.remove('hidden');
+          }
           addLog('info', `Agent ID verified: ${balance} token(s) held`);
         } else {
           badge.textContent = 'NOT HELD';
@@ -273,7 +331,7 @@
     }
 
     async function refreshVault() {
-      if (!publicClient || !CONFIG.contractAddress || CONFIG.contractAddress === '__CONTRACT_ADDRESS__') return;
+      if (!publicClient || !CONFIG.contractAddress) return;
 
       try {
         const [committed, liquid, available, liveRoots, totalRoots] = await publicClient.readContract({
@@ -292,7 +350,7 @@
     }
 
     async function createRoot() {
-      if (!walletClient || !currentAddress) return;
+      if (!walletClient || !currentAddress || !CONFIG.contractAddress) return;
 
       const amount = document.getElementById('root-amount').value;
       const maxAction = document.getElementById('root-max-action').value;

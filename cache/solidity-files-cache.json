@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "/Users/ikhaisoshuare/Downloads/HOBBY/intentra-bnb/contracts/IntentraAuthority.sol": {
-      "lastModificationDate": 1796505663777,
-      "contentHash": "46abccc57de0d2c4b1b9110a712d1baa",
+      "lastModificationDate": 1796511347644,
+      "contentHash": "dd88bd12f0b210af969cb625beb83d91",
       "sourceName": "contracts/IntentraAuthority.sol",
       "solcConfig": {
         "version": "0.8.20",

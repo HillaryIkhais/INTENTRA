@@ -436,6 +436,20 @@ describe("IntentraAuthority", function () {
         intentra.connect(owner).revoke(rootId, "second")
       ).to.be.revertedWith("INVALID: already revoked");
     });
+
+    it("child revocation releases unused allocation back to parent", async function () {
+      // Parent A has maxTotal=1000, delegated 400 to B (accepted)
+      // A's totalAllocated = 400
+      const capBefore = await intentra.getCapability(rootId);
+      assert.equal(capBefore[8], 400, "parent totalAllocated should be 400 before child revocation");
+
+      // Revoke the child — B had maxTotal=400, totalSpent=0, so unspent=400
+      await intentra.connect(owner).revoke(childId, "child done");
+
+      // Parent's totalAllocated should decrease by B's unspent amount (400)
+      const capAfter = await intentra.getCapability(rootId);
+      assert.equal(capAfter[8], 0, "parent totalAllocated should be 0 after child revocation");
+    });
   });
 
   describe("vault accounting", function () {
