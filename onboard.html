@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INTENTRA — Agent ID Onboarding</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/viem@2@umd"></script>
+  <script src="https://cdn.jsdelivr.net/npm/wagmi@2@umd"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', sans-serif; background: #0b0c10; color: #e8eaed; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .border-gold { border-color: #fbbf24; }
+    .bg-gold-10 { background: rgba(251, 191, 36, 0.05); }
+    .text-gold { color: #fbbf24; }
+    .btn-gold { background: #fbbf24; color: #000; }
+    .btn-gold:hover { background: #fcd34d; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="border-b border-[#272830] bg-[#0b0c10]/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-gradient-to-br from-[#22d3ee] to-[#fbbf24] flex items-center justify-center">
+          <span class="text-xs font-bold text-black">I</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-white">INTENTRA</h1>
+          <p class="text-xs text-[#94a3b8]">Agent Team Vault — Agent ID Onboarding</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="network-badge" class="px-3 py-1 rounded text-xs font-mono text-[#fbbf24] border border-[#fbbf24]/30 bg-[#fbbf24]/10">
+          Connecting…
+        </div>
+        <button id="connect-btn" class="btn-gold px-4 py-2 rounded text-sm font-semibold text-black hover:bg-[#fcd34d] transition">
+          Connect Wallet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8">
+    <!-- Agent ID Verification -->
+    <section id="agent-id-section" class="hidden mb-8">
+      <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
+        <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#22d3ee]"></span>
+          Agent ID Verification
+        </h2>
+        <p class="text-[#94a3b8] text-sm mb-6">
+          You must hold a valid Binance Agent ID (ERC-721) to interact with INTENTRA.
+          We verify this against the official Agent ID contract on BNB Chain.
+        </p>
+        <div class="space-y-3" id="agent-id-status">
+          <div class="flex items-center justify-between p-3 bg-[#1c1d24] rounded border border-[#272830]">
+            <span class="text-sm text-[#94a3b8"]>Wallet address</span>
+            <span id="wallet-addr" class="text-xs mono text-[#e8eaed] truncate max-w-xs">—</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-[#1c1d24] rounded border border-[#272830]">
+            <span class="text-sm text-[#94a3b8"]>Agent ID held</span>
+            <span id="agent-id-status-badge" class="text-xs mono font-bold text-[#f87171]">NOT VERIFIED</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-[#1c1d24] rounded border border-[#272830]">
+            <span class="text-sm text-[#94a3b8"]>Token balance</span>
+            <span id="agent-id-balance" class="text-xs mono text-[#e8eaed]">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contract Interaction -->
+    <section id="contract-section" class="hidden mb-8">
+      <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
+        <h2 class="text-lg font-bold mb-4">Team Vault Operations</h2>
+        <p class="text-[#94a3b8] text-sm mb-6">
+          Interact with the deployed INTENTRA contract. Each transaction below
+          is a real on-chain interaction that counts toward the 30-holder
+          Innovation Award threshold.
+        </p>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <!-- View vault state -->
+          <div class="bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+            <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Vault State</h3>
+            <div class="space-y-2 text-xs mono">
+              <div class="flex justify-between"><span class="text-[#94a3b8]">Committed</span><span id="vault-committed">—</span></div>
+              <div class="flex justify-between"><span class="text-[#94a3b8]">Liquid</span><span id="vault-liquid">—</span></div>
+              <div class="flex justify-between"><span class="text-[#94a3b8]">Available</span><span id="vault-available">—</span></div>
+              <div class="flex justify-between"><span class="text-[#94a3b8]">Live Roots</span><span id="vault-roots">—</span></div>
+            </div>
+            <button id="refresh-vault" class="mt-3 w-full px-3 py-1.5 text-xs border border-[#272830] rounded hover:bg-[#1c1d24] text-[#94a3b8]">Refresh</button>
+          </div>
+
+          <!-- Create root -->
+          <div class="bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+            <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Create Root Authority</h3>
+            <p class="text-xs text-[#94a3b8] mb-3">Grant yourself root authority with a budget</p>
+            <input id="root-amount" type="text" placeholder="Amount (BNB)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="root-max-action" type="text" placeholder="Max per action (BNB)" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <button id="create-root-btn" class="w-full px-3 py-2 bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded text-xs text-[#22d3ee] hover:bg-[#22d3ee]/20 text-black font-semibold">Create Root</button>
+          </div>
+
+          <!-- Accept delegation -->
+          <div class="bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+            <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Accept Delegation</h3>
+            <p class="text-xs text-[#94a3b8] mb-3">Accept a pending delegation from a parent agent</p>
+            <input id="delegation-id" type="text" placeholder="Delegation ID" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <button id="accept-delegation-btn" class="w-full px-3 py-2 bg-[#fbbf24]/10 border border-[#fbbf24]/30 rounded text-xs text-[#fbbf24] hover:bg-[#fbbf24]/20 text-black font-semibold">Accept</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interaction Counter -->
+    <section class="mb-8">
+      <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
+        <h2 class="text-lg font-bold mb-4">Your Interaction Count</h2>
+        <p class="text-[#94a3b8] text-sm mb-4">
+          Each on-chain transaction with INTENTRA counts toward the 30-holder
+          Innovation Award threshold. Your transactions are recorded publicly.
+        </p>
+        <div class="flex items-center gap-4">
+          <div class="text-3xl font-bold text-[#e8eaed] mono" id="interaction-count">0</div>
+          <div class="text-sm text-[#94a3b8]">of 30 required for Innovation Award</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transaction Log -->
+    <section>
+      <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
+        <h2 class="text-lg font-bold mb-4">Transaction Log</h2>
+        <div id="tx-log" class="h-64 overflow-y-auto space-y-2 text-xs mono bg-[#0b0c10] rounded p-3 border border-[#272830]">
+          <div class="text-[#94a3b8]">No transactions yet. Connect your wallet and interact with the contract.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Configuration - set these after deployment
+    const CONFIG = {
+      // BNB Chain mainnet
+      chainId: 56,
+      rpcUrl: 'https://bsc-dataseed.binance.org',
+      // Set this to the deployed INTENTRA contract address after deployment
+      contractAddress: '__CONTRACT_ADDRESS__',
+      // Official Binance Agent ID ERC-721 contract
+      agentIdNft: '0x60b9262456de011f7d15a54cdd8c48baaa8b022f',
+    };
+
+    const AGENT_ID_ABI = [
+      'function balanceOf(address owner) view returns (uint256)',
+    ];
+
+    const INTENTRA_ABI = [
+      'function grantRoot(address agent, uint256 maxTotal, uint256 maxPerAction, string[] calldata allowedActions, string[] calldata allowedAssets, string[] calldata prohibitedActions, address[] calldata allowedRecipients, bool canDelegate, uint256 expiresAt) external returns (uint256)',
+      'function delegate(uint256 parentId, address childAgent, uint256 maxTotal, uint256 maxPerAction, string[] calldata allowedActions, string[] calldata allowedAssets, string[] calldata prohibitedActions, address[] calldata allowedRecipients, bool canDelegate, uint256 expiresAt) external returns (uint256)',
+      'function acceptDelegation(uint256 delegationId) external returns (uint256)',
+      'function executeTransfer(uint256 capabilityId, uint256 amount, address recipient, string calldata requestId) external returns (uint256)',
+      'function revoke(uint256 capabilityId, string calldata reason) external',
+      'function getVault() external view returns (uint256, uint256, uint256, uint256, uint256)',
+      'function verifyAgentID(address agent) external view returns (bool)',
+      'function getCapability(uint256 id) external view returns (uint256, uint256, uint256, address, uint256, uint256, uint256, uint256, uint256, bool, uint256, bool, bool)',
+    ];
+
+    // State
+    let walletClient, publicClient, currentAddress = null;
+    let interactionCount = 0;
+
+    // Wagmi config
+    const { createConfig, http, createStorage } = window.wagmi;
+    const { createWalletClient, custom } = window.viem;
+
+    const config = createConfig({
+      chains: [{ id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, blockExplorers: { default: { name: 'BscScan', url: 'https://bscscan.com' } } }],
+      storage: createStorage({ key: 'intentra-onboard' }),
+    });
+
+    async function init() {
+      if (!window.ethereum) {
+        addLog('error', 'No Ethereum provider found. Please install MetaMask or another Web3 wallet.');
+        document.getElementById('connect-btn').disabled = true;
+        return;
+      }
+
+      document.getElementById('connect-btn').addEventListener('click', connectWallet);
+      document.getElementById('refresh-vault').addEventListener('click', refreshVault);
+      document.getElementById('create-root-btn').addEventListener('click', createRoot);
+      document.getElementById('accept-delegation-btn').addEventListener('click', acceptDelegation);
+
+      // Check if already connected
+      try {
+        const { getAccount } = window.wagmi;
+        const account = getAccount(config);
+        if (account.connected && account.address) {
+          await setupWallet(account.address);
+        }
+      } catch (e) {
+        // Wagmi v2 API may differ, fall back to manual
+      }
+    }
+
+    async function connectWallet() {
+      try {
+        const { request } = window.viem;
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        currentAddress = accounts[0];
+        await setupWallet(currentAddress);
+      } catch (err) {
+        addLog('error', `Connection failed: ${err.message}`);
+      }
+    }
+
+    async function setupWallet(address) {
+      currentAddress = address;
+      document.getElementById('connect-btn').textContent = 'Connected';
+      document.getElementById('connect-btn').classList.add('bg-[#94a3b8]', 'text-black');
+      document.getElementById('connect-btn').classList.remove('btn-gold');
+
+      walletClient = createWalletClient({
+        account: address,
+        chain: { id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 } },
+        transport: custom(window.ethereum),
+      });
+
+      publicClient = window.viem.createPublicClient({
+        chain: { id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 } },
+        transport: window.viem.http(CONFIG.rpcUrl),
+      });
+
+      document.getElementById('wallet-addr').textContent = address.slice(0, 6) + '…' + address.slice(-4);
+      document.getElementById('network-badge').textContent = 'BNB Chain Mainnet';
+      document.getElementById('network-badge').className = 'px-3 py-1 rounded text-xs font-mono text-[#22d3ee] border border-[#22d3ee]/30 bg-[#22d3ee]/10';
+
+      document.getElementById('agent-id-section').classList.remove('hidden');
+      await verifyAgentId();
+      await refreshVault();
+    }
+
+    async function verifyAgentId() {
+      if (!publicClient || !currentAddress) return;
+
+      try {
+        const balance = await publicClient.readContract({
+          address: CONFIG.agentIdNft,
+          abi: AGENT_ID_ABI,
+          functionName: 'balanceOf',
+          args: [currentAddress],
+        });
+
+        const badge = document.getElementById('agent-id-status-badge');
+        const balanceEl = document.getElementById('agent-id-balance');
+
+        balanceEl.textContent = balance.toString();
+
+        if (balance > 0) {
+          badge.textContent = 'VERIFIED ✓';
+          badge.className = 'text-xs mono font-bold text-[#4ade80]';
+          document.getElementById('contract-section').classList.remove('hidden');
+          addLog('info', `Agent ID verified: ${balance} token(s) held`);
+        } else {
+          badge.textContent = 'NOT HELD';
+          badge.className = 'text-xs mono font-bold text-[#f87171]';
+          addLog('warn', 'No Agent ID token found for this wallet');
+        }
+      } catch (err) {
+        addLog('error', `Agent ID check failed: ${err.message}`);
+      }
+    }
+
+    async function refreshVault() {
+      if (!publicClient || !CONFIG.contractAddress || CONFIG.contractAddress === '__CONTRACT_ADDRESS__') return;
+
+      try {
+        const [committed, liquid, available, liveRoots, totalRoots] = await publicClient.readContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'getVault',
+        });
+
+        document.getElementById('vault-committed').textContent = (Number(committed) / 1e18).toFixed(4) + ' BNB';
+        document.getElementById('vault-liquid').textContent = (Number(liquid) / 1e18).toFixed(4) + ' BNB';
+        document.getElementById('vault-available').textContent = (Number(available) / 1e18).toFixed(4) + ' BNB';
+        document.getElementById('vault-roots').textContent = liveRoots.toString();
+      } catch (err) {
+        addLog('error', `Failed to read vault: ${err.message}`);
+      }
+    }
+
+    async function createRoot() {
+      if (!walletClient || !currentAddress) return;
+
+      const amount = document.getElementById('root-amount').value;
+      const maxAction = document.getElementById('root-max-action').value;
+
+      if (!amount || !maxAction) {
+        addLog('error', 'Please enter amount and max per action');
+        return;
+      }
+
+      try {
+        addLog('info', 'Creating root authority…');
+        const hash = await walletClient.writeContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'grantRoot',
+          args: [
+            currentAddress,
+            BigInt(Math.floor(parseFloat(amount) * 1e18)),
+            BigInt(Math.floor(parseFloat(maxAction) * 1e18)),
+            ['transfer'],
+            ['NATIVE'],
+            [],
+            [],
+            true,
+            0n,
+          ],
+        });
+
+        addLog('success', `Root authority created: ${hash}`);
+        interactionCount++;
+        document.getElementById('interaction-count').textContent = interactionCount;
+        await refreshVault();
+      } catch (err) {
+        addLog('error', `Create root failed: ${err.message}`);
+      }
+    }
+
+    async function acceptDelegation() {
+      if (!walletClient || !currentAddress) return;
+
+      const delegationId = document.getElementById('delegation-id').value;
+      if (!delegationId) {
+        addLog('error', 'Please enter a delegation ID');
+        return;
+      }
+
+      try {
+        addLog('info', `Accepting delegation ${delegationId}…`);
+        const hash = await walletClient.writeContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'acceptDelegation',
+          args: [BigInt(delegationId)],
+        });
+
+        addLog('success', `Delegation accepted: ${hash}`);
+        interactionCount++;
+        document.getElementById('interaction-count').textContent = interactionCount;
+      } catch (err) {
+        addLog('error', `Accept delegation failed: ${err.message}`);
+      }
+    }
+
+    function addLog(kind, message) {
+      const log = document.getElementById('tx-log');
+      const entry = document.createElement('div');
+      entry.className = 'py-1 border-b border-[#1c1d24]/50 flex items-center gap-2';
+      const time = new Date().toLocaleTimeString();
+      entry.innerHTML = `
+        <span class="text-[#64748b]">[${time}]</span>
+        <span class="text-xs font-bold ${kind === 'success' ? 'text-[#4ade80]' : kind === 'error' ? 'text-[#f87171]' : 'text-[#22d3ee]'}">${kind.toUpperCase()}</span>
+        <span class="ml-2">${message}</span>
+      `;
+      log.prepend(entry);
+    }
+
+    init();
+  </script>
+</body>
+</html>

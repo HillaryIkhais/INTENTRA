@@ -42,15 +42,17 @@ Record a demonstration showing:
 - `scripts/deploy.js` — BSC deployment script
 - `hardhat.config.js` — Hardhat configuration
 
-## Tests (20, all passing)
+## Tests (32, all passing)
 ```
 npx hardhat test
-grantRoot: owner-only, creation, zero maxTotal ✓
-delegate: parent-only, attenuation, double-commitment block, valid ✓
-executeTransfer: agent-only, replay, per-action limit, budget guard, valid ✓
-revoke: authorization, transitive invalidation, double-revoke ✓
+grantRoot: owner-only, Agent ID required, creation, zero maxTotal ✓
+delegate: parent-only, Agent ID required, child Agent ID required, attenuation, double-commitment block, valid ✓
+acceptDelegation: child-only, no double-accept, parent revoked blocks, active capability ✓
+executeTransfer: agent-only, Agent ID required, inactive capability blocked, replay, per-action limit, budget guard, valid ✓
+revoke: authorization, transitive invalidation, double-revoke, child revocation releases allocation ✓
 vault accounting: committed tracking, release on revoke ✓
 Agent Team Vault: double-commitment proof, budget conservation ✓
+Agent ID identity gate: ERC-721 balanceOf check, non-holder rejected ✓
 ```
 
 ## Registration requirements (Binance)

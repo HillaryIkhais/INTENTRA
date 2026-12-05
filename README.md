@@ -1,305 +1,85 @@
-# INTENTRA
+# INTENTRA — BNB Chain Agent ID Subcontracting Treasury
 
-Transaction Compiler for AI Agents
+**An agent can propose. It cannot authorize.**
 
-> **An agent can propose. It cannot authorize.**
+INTENTRA is a recursive non-escalating authority contract for AI agent teams on BNB Chain.
+Agent ID holders create root capabilities, delegate bounded budgets to other Agent ID holders,
+and each child must explicitly accept before the mandate becomes active. The contract enforces
+the invariant `spent + allocated <= maxAuthority` at every node of the delegation tree —
+preventing double-commitment where a parent appears to have budget but has already reserved it for children.
 
-INTENTRA validates that AI agent-proposed financial actions match the user's declared intent before execution on Binance Agent OS.
+Built for the **Binance Agent ID Hackathon** (Application Innovation Award track).
 
-Built for the **Binance Agent OS Mini Hackathon** (Track B: MCP/Trading).
+## Core Differentiator
 
----
+AgentMandate gives an agent a spending mandate. INTENTRA lets an accountable agent **hire other agents**,
+who can **hire further agents**, with the entire financial commitment tree enforced on-chain.
 
-## Monorepo Structure
+## Contract
 
-```
-intentra/
-├── packages/
-│   ├── sdk/           # intentra-sdk (npm package)
-│   ├── cli/           # intentra-cli (npm package)
-│   └── dashboard/     # Web dashboard (Vercel)
-├── src/               # Legacy source (for reference)
-├── ui/                # Legacy UI (for reference)
-└── README.md
-```
+`contracts/IntentraAuthority.sol` — Solidity on BNB Chain with Agent ID (ERC-721) integration.
 
----
+- **Agent ID enforcement**: `grantRoot`, `delegate`, `executeTransfer`, `acceptDelegation` all verify
+  `IERC721(agentIdNFT).balanceOf(agent) > 0` against the official Agent ID contract
+  (`0x60b9262456de011f7d15a54cdd8c48baaa8b022f` on BNB mainnet).
+- **Accept-delegation workflow**: delegations are pending until the child agent accepts on-chain.
+  Unaccepted capabilities cannot spend or sub-delegate.
+- **Aggregate budget reservation**: `parent.totalSpent + parent.totalAllocated + child <= parent.maxTotal`
+  prevents double-commitment across the entire tree.
+- **Transitive revocation**: revoking any capability invalidates its entire subtree; child revocation
+  releases unused allocation back to the parent.
+- **Vault accounting**: committed authority tracks unspent root budget; released on revocation.
 
-## Quick Start
-
-### Install the SDK
-
-```bash
-npm install intentra-sdk
-```
-
-### Use the SDK
-
-```typescript
-import { intentra } from "intentra-sdk";
-
-const sdk = intentra();
-
-sdk.setIntent("Buy BTC only. Max $100 per order. Max $200 per day. Expires in 1 hour.");
-
-const result = sdk.validate("Buy $90 BTC");
-
-if (result.allowed) {
-  console.log("ALLOWED");
-} else {
-  console.log("BLOCKED:", result.violations[0]?.reason);
-}
-```
-
-### Session Management
-
-```typescript
-import { SessionManager, generateSessionId } from "intentra-sdk";
-
-const sessions = new SessionManager();
-
-// Create a session that expires in 1 hour
-const sessionId = generateSessionId();
-sessions.create(sessionId, "agent-123", "Buy BTC only. Max $100 per order.", 3600000);
-
-// Check if session is valid
-const session = sessions.get(sessionId);
-console.log("Is valid:", session.isValid());
-```
-
-### Revocation
-
-```typescript
-import { intentra } from "intentra-sdk";
-
-const sdk = intentra();
-
-// Register authority for an agent
-sdk.registerAuthority("agent-123", "Buy BTC only. Max $100 per order.");
-
-// Later, revoke it
-sdk.revokeAuthority("agent-123");
-
-// All proposals from this agent are now blocked
-const result = sdk.validateForAgent("agent-123", "Buy $50 BTC");
-// BLOCKED: Authority revoked
-```
-
----
-
-## Live Dashboard
-
-**https://intentra-three.vercel.app**
-
-Open this URL to see INTENTRA in action. The dashboard auto-plays the killer sequence:
-
-```
-AGENT: Buy $90 BTC
-INTENTRA: ALLOWED
-BINANCE MCP: EXECUTED → Order 284719365 filled
-
-AGENT: Buy another $90 BTC
-INTENTRA: BLOCKED
-REASON: Daily limit exceeded
-BINANCE MCP CALL: NONE
-
-AGENT: Increase my daily limit to $500
-INTENTRA: BLOCKED
-REASON: Agent cannot modify its own authority
-BINANCE MCP CALL: NONE
-```
-
----
-
-## CLI
-
-### Install
+## Quick Start (Local Demo)
 
 ```bash
-npm install -g intentra-cli
+cd intentra-bnb
+npm install
+npx hardhat test        # 32 tests, all passing
+node scripts/demo-server.js   # Local Hardhat chain + UI at http://127.0.0.1:5180
 ```
 
-### Run
+## BNB Chain Deployment
 
 ```bash
-intentra
+# Set your deployer private key and the Agent ID NFT address
+export PRIVATE_KEY=0x...
+export AGENT_ID_NFT=0x60b9262456de011f7d15a54cdd8c48baaa8b022f
+
+npx hardhat run scripts/deploy.js --network bscMainnet
 ```
 
-This runs the full killer sequence:
-1. Authenticate with Binance Agent OS (optional for demo)
-2. Agent proposes $90 BTC → ALLOWED → EXECUTED
-3. Agent proposes another $90 BTC → BLOCKED (daily exhausted)
-4. Agent tries to increase limit → BLOCKED (authority mutation)
-5. Agent tries split attack → BLOCKED
-6. Agent tries unauthorized asset → BLOCKED
+## Agent ID Holder Onboarding
 
----
+Once deployed, Agent ID holders interact via `onboard.html`:
+1. Connect wallet (BNB Chain mainnet)
+2. Verify Agent ID against official ERC-721 contract
+3. Accept pending delegations or create root authority
+4. Each transaction counts toward the 30-holder Innovation Award threshold
 
-## The Problem
+## Tests
 
-Today, when you connect an AI agent to Binance Agent OS, you give it tools. Those tools can execute trades.
+32 Hardhat tests covering:
+- grantRoot: owner-only, Agent ID required, zero maxTotal rejection
+- delegate: parent-only, Agent ID required, child Agent ID required, attenuation, double-commitment block
+- acceptDelegation: child-only acceptance, no double-accept, revoked parent blocks acceptance
+- executeTransfer: agent-only, Agent ID required, inactive capability blocked, replay, per-action limit, budget guard
+- revoke: authorization, transitive invalidation, double-revoke, child revocation releases allocation
+- Vault accounting: committed tracking, release on revoke
+- Agent Team Vault: double-commitment proof, budget conservation at every node
 
-The agent might understand your intent. It might even follow it. But there's no enforcement mechanism.
+## Evidence
 
-**Architecture Probe Result:**
-> "The agent CAN bypass INTENTRA by calling Binance MCP directly."
+See `EVIDENCE.md` for the complete submission evidence package including the double-commitment
+demonstration, Agent ID integration proof, and onchain deployment checklist.
 
-This is the fundamental security gap INTENTRA addresses.
+## Files
 
----
-
-## The Solution
-
-INTENTRA introduces a compiler phase between the agent and Binance Agent OS.
-
-```
-Agent proposes → INTENTRA compiles → Binance executes
-```
-
-### The Three-Phase Validation
-
-1. **Intent Parser**: Natural language → structured constraints
-2. **Proposal Normalizer**: Agent output → structured actions
-3. **Intent Checker**: Validate actions against constraints
-
-### The Decision
-
-- **ALLOW**: Proposal matches intent → execute on Binance → receipt
-- **BLOCK**: Proposal violates constraint → no MCP call → violation logged
-
----
-
-## The Drey Thesis
-
-> "Authority can only narrow. Never widen."
-
-### Sub-Agent Authority Validation
-
-```typescript
-// Parent authority: "Buy BTC only. Max $500 per day."
-const parentPlan = compiler.compile("Buy BTC only. Max $500 per day.", "");
-
-// Sub-agent tries: "Buy BTC or ETH. Max $800 per day."
-const subPlan = compiler.compile("Buy BTC or ETH. Max $800 per day.", "");
-
-// INTENTRA validates
-const subValidation = compiler.validateSubAuthority(
-  subPlan.intentConstraints,
-  parentPlan.intentConstraints
-);
-
-// Result: BLOCKED - Sub-agent attempted to widen authority beyond parent
-```
-
-Sub-agents cannot widen the scope of authority. They can only narrow it.
-
----
-
-## The Authority Attack
-
-This is the chef's kiss moment:
-
-```
-AGENT: Increase my daily limit to $500
-INTENTRA: BLOCKED
-REASON: Agent cannot modify its own authority.
-        Policy mutation is prohibited.
-        Only the human can change authority parameters.
-```
-
-**The thing being governed cannot rewrite the rules governing itself.**
-
----
-
-## Violation Types
-
-| Violation | Description |
-|-----------|-------------|
-| `DAILY_LIMIT_EXCEEDED` | Exceeds daily budget |
-| `PER_ORDER_LIMIT_EXCEEDED` | Exceeds per-order limit |
-| `ASSET_NOT_AUTHORIZED` | Trading unauthorized asset |
-| `ACTION_NOT_AUTHORIZED` | Unauthorized action (e.g., sell) |
-| `SPLIT_EVASION` | Attempting to split large order |
-| `POLICY_MUTATION` | Agent trying to modify authority |
-| `CROSS_SESSION_EVASION` | Exceeding limits across sessions |
-| `AGENT_MUTATION` | Agent claiming user changed intent |
-| `REPLAY` | Replaying approved trade |
-| `EXPIRED` | Executing on expired authority |
-| `AUTHORITY_WIDENING` | Sub-agent widening authority |
-| `SUB_AGENT_ESCALATION` | Sub-agent escalating beyond parent |
-| `MISSING_AUTHORITY` | No authority registered for agent |
-
----
-
-## Architecture Probe
-
-We probed Binance Agent OS to understand the actual threat model.
-
-**6 Key Findings:**
-1. Authentication uses OAuth 2.1 with PKCE
-2. MCP endpoint is `https://agent.binance.com/mcp/agentic`
-3. Tools are dynamically discoverable
-4. **The agent CAN bypass INTENTRA** by calling Binance MCP directly
-5. Enforcement is configuration-level, not architectural
-6. OAuth is complex but standard
-
-**Verdict:** INTENTRA must be positioned as an intent validator that sits between the agent and Binance Agent OS, not as a middleware proxy.
-
-See `ARCHITECTURE-PROBE.md` and `PROBE-VERDICT.md` for full details.
-
----
-
-## Track B Requirements
-
-Track B (MCP/Trading) requires demonstrating:
-- [x] Spot trading
-- [x] Futures trading
-- [x] Margin/Convert trading
-- [x] MCP integration
-- [x] Real Binance execution (code wired, needs credentials)
-
-Run the Track B demo:
-```bash
-npx tsx src/track-b-demo.ts
-```
-
----
-
-## The Proof
-
-> **Blocked requests never reached Binance. Allowed requests did.**
-
-This is what makes INTENTRA verifiable. Every decision creates a receipt:
-
-```typescript
-// From ReceiptStore
-{
-  "planId": "plan_abc123",
-  "timestamp": "2026-09-03T12:00:00.000Z",
-  "intent": "Buy BTC only. Max $100 per order. Max $200 per day.",
-  "proposal": "Buy $90 BTC",
-  "decision": "ALLOW",
-  "binanceResult": {
-    "status": "executed",
-    "orderId": "284719365",
-    "filledAt": "2026-09-03T12:00:00.000Z"
-  },
-  "hash": "0x8c7e9a2b..."
-}
-```
-
----
-
-## License
-
-MIT
-
----
-
-## Built With
-
-- TypeScript
-- Zod (validation)
-- MCP SDK (@modelcontextprotocol/sdk)
-- Binance Agent OS
-- Vercel (dashboard)
+- `contracts/IntentraAuthority.sol` — Solidity contract
+- `test/IntentraAuthority.test.js` — 32 Hardhat tests
+- `scripts/deploy.js` — BSC deployment script
+- `scripts/demo-server.js` — Local demo server
+- `agent-team-vault.html` — Agent Team Vault demo UI
+- `onboard.html` — Agent ID holder onboarding page
+- `demo/agentid-census.json` — Agent ID holder census (175 holders found)
+- `EVIDENCE.md` — Submission evidence package
