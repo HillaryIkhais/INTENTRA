@@ -1,0 +1,168 @@
+{
+  "base": "video",
+  "viewport": {
+    "width": 1600,
+    "height": 900
+  },
+  "timeline": [
+    {
+      "index": 0,
+      "atMs": 132,
+      "endMs": 8790,
+      "say": "You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node."
+    },
+    {
+      "index": 1,
+      "atMs": 8790,
+      "endMs": 10827,
+      "say": "Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend."
+    },
+    {
+      "index": 2,
+      "atMs": 10827,
+      "endMs": 15320,
+      "say": "So Agent B tries to spend it anyway. Watch the contract."
+    },
+    {
+      "index": 3,
+      "atMs": 15320,
+      "endMs": 17355,
+      "say": "Rejected. Not because of a policy document, but because the lineage walk says this capability is not live."
+    },
+    {
+      "index": 4,
+      "atMs": 17355,
+      "endMs": 21472,
+      "say": "Now Agent B accepts. One transaction, signed by B, and the capability goes live."
+    },
+    {
+      "index": 5,
+      "atMs": 21472,
+      "endMs": 27605,
+      "say": "Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for."
+    },
+    {
+      "index": 6,
+      "atMs": 27605,
+      "endMs": 31706,
+      "say": "So Agent A tries to spend twenty five. Watch what the contract does."
+    },
+    {
+      "index": 7,
+      "atMs": 31706,
+      "endMs": 33740,
+      "say": "Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract."
+    },
+    {
+      "index": 8,
+      "atMs": 33740,
+      "endMs": 37840,
+      "say": "Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper."
+    },
+    {
+      "index": 9,
+      "atMs": 37840,
+      "endMs": 41941,
+      "say": "Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash."
+    },
+    {
+      "index": 10,
+      "atMs": 41941,
+      "endMs": 46036,
+      "say": "Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree."
+    },
+    {
+      "index": 11,
+      "atMs": 46036,
+      "endMs": 50138,
+      "say": "Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone."
+    },
+    {
+      "index": 12,
+      "atMs": 50138,
+      "endMs": 52146,
+      "say": "Agent autonomy should be delegable. Financial authority should never be expandable."
+    }
+  ],
+  "durationMs": 52146,
+  "scenes": [
+    {
+      "index": 0,
+      "atMs": 132,
+      "endMs": 8790,
+      "say": "You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node."
+    },
+    {
+      "index": 1,
+      "atMs": 8790,
+      "endMs": 10827,
+      "say": "Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend."
+    },
+    {
+      "index": 2,
+      "atMs": 10827,
+      "endMs": 15320,
+      "say": "So Agent B tries to spend it anyway. Watch the contract."
+    },
+    {
+      "index": 3,
+      "atMs": 15320,
+      "endMs": 17355,
+      "say": "Rejected. Not because of a policy document, but because the lineage walk says this capability is not live."
+    },
+    {
+      "index": 4,
+      "atMs": 17355,
+      "endMs": 21472,
+      "say": "Now Agent B accepts. One transaction, signed by B, and the capability goes live."
+    },
+    {
+      "index": 5,
+      "atMs": 21472,
+      "endMs": 27605,
+      "say": "Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for."
+    },
+    {
+      "index": 6,
+      "atMs": 27605,
+      "endMs": 31706,
+      "say": "So Agent A tries to spend twenty five. Watch what the contract does."
+    },
+    {
+      "index": 7,
+      "atMs": 31706,
+      "endMs": 33740,
+      "say": "Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract."
+    },
+    {
+      "index": 8,
+      "atMs": 33740,
+      "endMs": 37840,
+      "say": "Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper."
+    },
+    {
+      "index": 9,
+      "atMs": 37840,
+      "endMs": 41941,
+      "say": "Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash."
+    },
+    {
+      "index": 10,
+      "atMs": 41941,
+      "endMs": 46036,
+      "say": "Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree."
+    },
+    {
+      "index": 11,
+      "atMs": 46036,
+      "endMs": 50138,
+      "say": "Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone."
+    },
+    {
+      "index": 12,
+      "atMs": 50138,
+      "endMs": 52146,
+      "say": "Agent autonomy should be delegable. Financial authority should never be expandable."
+    }
+  ]
+}

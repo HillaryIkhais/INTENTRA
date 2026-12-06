@@ -1,0 +1,51 @@
+1
+00:00:00,132 --> 00:00:07,632
+You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node.
+
+2
+00:00:08,790 --> 00:00:10,827
+Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend.
+
+3
+00:00:10,827 --> 00:00:14,996
+So Agent B tries to spend it anyway. Watch the contract.
+
+4
+00:00:15,320 --> 00:00:17,355
+Rejected. Not because of a policy document, but because the lineage walk says this capability is not live.
+
+5
+00:00:17,355 --> 00:00:21,472
+Now Agent B accepts. One transaction, signed by B, and the capability goes live.
+
+6
+00:00:21,472 --> 00:00:27,605
+Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for.
+
+7
+00:00:27,605 --> 00:00:31,706
+So Agent A tries to spend twenty five. Watch what the contract does.
+
+8
+00:00:31,706 --> 00:00:33,740
+Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract.
+
+9
+00:00:33,740 --> 00:00:37,840
+Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper.
+
+10
+00:00:37,840 --> 00:00:41,941
+Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash.
+
+11
+00:00:41,941 --> 00:00:46,036
+Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree.
+
+12
+00:00:46,036 --> 00:00:50,138
+Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone.
+
+13
+00:00:50,138 --> 00:00:52,146
+Agent autonomy should be delegable. Financial authority should never be expandable.

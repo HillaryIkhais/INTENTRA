@@ -122,14 +122,35 @@
             <button id="create-root-btn" class="w-full px-3 py-2 bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded text-xs text-[#22d3ee] hover:bg-[#22d3ee]/20 text-black font-semibold">Create Root</button>
           </div>
 
-          <!-- Create delegation (owner only) -->
+                                        <!-- Create delegation (owner only) -->
           <div id="create-delegation-section" class="hidden bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
             <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Create Delegation</h3>
-            <p class="text-xs text-[#94a3b8] mb-3">Delegate bounded budget to another Agent ID holder (owner only)</p>
-            <input id="delegate-child" type="text" placeholder="Child agent address (0x…)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <p class="text-xs text-[#94a3b8] mb-3">Delegate bounded budget from a parent capability to another Agent ID holder</p>
+            <input id="delegate-parent-id" type="text" placeholder="Parent capability ID" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="delegate-child" type="text" placeholder="Child agent address (0x…) class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <input id="delegate-amount" type="text" placeholder="Amount (BNB)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <input id="delegate-max-action" type="text" placeholder="Max per action (BNB)" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <button id="create-delegation-btn" class="w-full px-3 py-2 bg-[#fbbf24]/10 border border-[#fbbf24]/30 rounded text-xs text-[#fbbf24] hover:bg-[#fbbf24]/20 text-black font-semibold">Create Delegation</button>
+          </div>
+
+          <!-- Execute transfer (agent only) -->
+          <div id="execute-section" class="hidden bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+            <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Execute Transfer</h3>
+            <p class="text-xs text-[#94a3b8] mb-3">Spend from a capability you control</p>
+            <input id="exec-cap-id" type="text" placeholder="Capability ID" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="exec-amount" type="text" placeholder="Amount (BNB)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="exec-recipient" type="text" placeholder="Recipient address (0x…) class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="exec-request-id" type="text" placeholder="Unique request ID" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <button id="exec-btn" class="w-full px-3 py-2 bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded text-xs text-[#22d3ee] hover:bg-[#22d3ee]/20 text-black font-semibold">Execute Transfer</button>
+          </div>
+
+          <!-- Revoke (owner/ancestor only) -->
+          <div id="revoke-section" class="hidden bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+            <h3 class="text-sm font-bold text-[#f87171] mb-3">Revoke Authority</h3>
+            <p class="text-xs text-[#94a3b8] mb-3">Revoke a capability and all descendants transitively</p>
+            <input id="revoke-cap-id" type="text" placeholder="Capability ID" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="revoke-reason" type="text" placeholder="Reason" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <button id="revoke-btn" class="w-full px-3 py-2 bg-[#f87171]/10 border border-[#f87171]/30 rounded text-xs text-[#f87171] hover:bg-[#f87171]/20 text-black font-semibold">Revoke</button>
           </div>
 
           <!-- Accept delegation -->
@@ -154,7 +175,7 @@
         </p>
         <div class="flex items-center gap-4">
           <div class="text-3xl font-bold text-[#e8eaed] mono" id="interaction-count">0</div>
-          <div class="text-sm text-[#94a3b8]">of 30 required for Innovation Award</div>
+          <div class="text-sm text-[#94a3b8]">Session interactions (not unique holder count)</div>
         </div>
       </div>
     </section>
@@ -214,6 +235,8 @@
       document.getElementById('refresh-vault').addEventListener('click', refreshVault);
       document.getElementById('create-root-btn').addEventListener('click', createRoot);
       document.getElementById('create-delegation-btn').addEventListener('click', createDelegation);
+      document.getElementById('exec-btn').addEventListener('click', execTransfer);
+      document.getElementById('revoke-btn').addEventListener('click', revokeAuthority);
       document.getElementById('accept-delegation-btn').addEventListener('click', acceptDelegation);
 
       // Check if already connected
@@ -414,13 +437,17 @@
 
       try {
         addLog('info', 'Creating delegation…');
+        const parentId = document.getElementById('delegate-parent-id').value;
+        if (!parentId) {
+          addLog('error', 'Please enter parent capability ID');
+          return;
+        }
         const hash = await walletClient.writeContract({
           address: CONFIG.contractAddress,
           abi: INTENTRA_ABI,
           functionName: 'delegate',
           args: [
-            // parentId — we need the root capability ID; default to 1 for first root
-            BigInt(1),
+            BigInt(parentId),
             childAddr,
             BigInt(Math.floor(parseFloat(amount) * 1e18)),
             BigInt(Math.floor(parseFloat(maxAction) * 1e18)),
@@ -439,6 +466,71 @@
         await refreshVault();
       } catch (err) {
         addLog('error', `Create delegation failed: ${err.message}`);
+      }
+    }
+
+    async function execTransfer() {
+      if (!walletClient || !currentAddress || !CONFIG.contractAddress) return;
+
+      const capId = document.getElementById('exec-cap-id').value;
+      const amount = document.getElementById('exec-amount').value;
+      const recipient = document.getElementById('exec-recipient').value;
+      const requestId = document.getElementById('exec-request-id').value;
+
+      if (!capId || !amount || !recipient || !requestId) {
+        addLog('error', 'Please enter all fields');
+        return;
+      }
+
+      try {
+        addLog('info', `Executing transfer from capability ${capId}…`);
+        const hash = await walletClient.writeContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'executeTransfer',
+          args: [
+            BigInt(capId),
+            BigInt(Math.floor(parseFloat(amount) * 1e18)),
+            recipient,
+            requestId,
+          ],
+        });
+
+        addLog('success', `Transfer executed: ${hash}`);
+        interactionCount++;
+        document.getElementById('interaction-count').textContent = interactionCount;
+        await refreshVault();
+      } catch (err) {
+        addLog('error', `Execute transfer failed: ${err.message}`);
+      }
+    }
+
+    async function revokeAuthority() {
+      if (!walletClient || !currentAddress || !CONFIG.contractAddress) return;
+
+      const capId = document.getElementById('revoke-cap-id').value;
+      const reason = document.getElementById('revoke-reason').value;
+
+      if (!capId || !reason) {
+        addLog('error', 'Please enter capability ID and reason');
+        return;
+      }
+
+      try {
+        addLog('info', `Revoking capability ${capId}…`);
+        const hash = await walletClient.writeContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'revoke',
+          args: [BigInt(capId), reason],
+        });
+
+        addLog('success', `Revoked: ${hash}`);
+        interactionCount++;
+        document.getElementById('interaction-count').textContent = interactionCount;
+        await refreshVault();
+      } catch (err) {
+        addLog('error', `Revoke failed: ${err.message}`);
       }
     }
 

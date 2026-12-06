@@ -59,14 +59,15 @@ Once deployed, Agent ID holders interact via `onboard.html`:
 
 ## Tests
 
-32 Hardhat tests covering:
+39 Hardhat tests covering:
 - grantRoot: owner-only, Agent ID required, zero maxTotal rejection
 - delegate: parent-only, Agent ID required, child Agent ID required, attenuation, double-commitment block
 - acceptDelegation: child-only acceptance, no double-accept, revoked parent blocks acceptance
 - executeTransfer: agent-only, Agent ID required, inactive capability blocked, replay, per-action limit, budget guard
-- revoke: authorization, transitive invalidation, double-revoke, child revocation releases allocation
-- Vault accounting: committed tracking, release on revoke
+- revoke: authorization, transitive invalidation, double-revoke, child revocation releases unused allocation via subtree spending
+- Vault accounting: committed tracking, release on revoke, subtree spending across delegation tree
 - Agent Team Vault: double-commitment proof, budget conservation at every node
+- Subtree spending: aggregate spending tracked across delegation tree, deeper nesting accounting
 
 ## Evidence
 
@@ -76,7 +77,7 @@ demonstration, Agent ID integration proof, and onchain deployment checklist.
 ## Files
 
 - `contracts/IntentraAuthority.sol` — Solidity contract
-- `test/IntentraAuthority.test.js` — 32 Hardhat tests
+- `test/IntentraAuthority.test.js` — 39 Hardhat tests
 - `scripts/deploy.js` — BSC deployment script
 - `scripts/demo-server.js` — Local demo server
 - `agent-team-vault.html` — Agent Team Vault demo UI

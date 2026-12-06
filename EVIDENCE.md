@@ -37,22 +37,28 @@ Record a demonstration showing:
 
 ## Code files for evidence
 - `contracts/IntentraAuthority.sol` — Solidity contract (recursive attenuation, budget reservation, transitive revocation)
-- `test/IntentraAuthority.test.js` — 20 Hardhat tests, all passing
+- `test/IntentraAuthority.test.js` — 39 Hardhat tests, all passing
 - `agent-team-vault.html` — Agent Team Vault demo frontend
 - `scripts/deploy.js` — BSC deployment script
 - `hardhat.config.js` — Hardhat configuration
 
-## Tests (32, all passing)
+## Tests (39, all passing)
 ```
 npx hardhat test
 grantRoot: owner-only, Agent ID required, creation, zero maxTotal ✓
 delegate: parent-only, Agent ID required, child Agent ID required, attenuation, double-commitment block, valid ✓
 acceptDelegation: child-only, no double-accept, parent revoked blocks, active capability ✓
 executeTransfer: agent-only, Agent ID required, inactive capability blocked, replay, per-action limit, budget guard, valid ✓
-revoke: authorization, transitive invalidation, double-revoke, child revocation releases allocation ✓
+revoke: authorization, transitive invalidation, double-revoke, child revocation releases unused allocation via subtree spending ✓
 vault accounting: committed tracking, release on revoke ✓
 Agent Team Vault: double-commitment proof, budget conservation ✓
 Agent ID identity gate: ERC-721 balanceOf check, non-holder rejected ✓
+Subtree spending: aggregate spending tracked across delegation tree, deeper nesting accounting ✓
+Cannot over-delegate after descendant spending consumed allocation ✓
+Revoking C directly releases only C's unused allocation to B ✓
+B can re-delegate genuinely available authority after downstream spending ✓
+Root revocation still invalidates all descendants with subtree spending ✓
+Deeper delegation tree produces correct aggregate spending ✓
 ```
 
 ## Registration requirements (Binance)

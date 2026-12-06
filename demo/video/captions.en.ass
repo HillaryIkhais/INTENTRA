@@ -1,0 +1,28 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,Arial,40,&H00FFFFFF,&H000000FF,&H00101010,&HA0000000,0,0,0,0,100,100,0,0,3,2,0,2,80,80,64,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.132,0:00:07.632,Caption,,0,0,0,,You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node.
+Dialogue: 0,0:00:08.790,0:00:10.827,Caption,,0,0,0,,Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend.
+Dialogue: 0,0:00:10.827,0:00:14.996,Caption,,0,0,0,,So Agent B tries to spend it anyway. Watch the contract.
+Dialogue: 0,0:00:15.320,0:00:17.355,Caption,,0,0,0,,Rejected. Not because of a policy document, but because the lineage walk says this capability is not live.
+Dialogue: 0,0:00:17.355,0:00:21.472,Caption,,0,0,0,,Now Agent B accepts. One transaction, signed by B, and the capability goes live.
+Dialogue: 0,0:00:21.472,0:00:27.605,Caption,,0,0,0,,Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for.
+Dialogue: 0,0:00:27.605,0:00:31.706,Caption,,0,0,0,,So Agent A tries to spend twenty five. Watch what the contract does.
+Dialogue: 0,0:00:31.706,0:00:33.740,Caption,,0,0,0,,Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract.
+Dialogue: 0,0:00:33.740,0:00:37.840,Caption,,0,0,0,,Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper.
+Dialogue: 0,0:00:37.840,0:00:41.941,Caption,,0,0,0,,Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash.
+Dialogue: 0,0:00:41.941,0:00:46.036,Caption,,0,0,0,,Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree.
+Dialogue: 0,0:00:46.036,0:00:50.138,Caption,,0,0,0,,Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone.
+Dialogue: 0,0:00:50.138,0:00:52.146,Caption,,0,0,0,,Agent autonomy should be delegable. Financial authority should never be expandable.
