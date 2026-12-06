@@ -116,7 +116,8 @@
           <!-- Create root (owner only) -->
           <div id="create-root-section" class="hidden bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
             <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Create Root Authority</h3>
-            <p class="text-xs text-[#94a3b8] mb-3">Grant yourself root authority with a budget (owner only)</p>
+            <p class="text-xs text-[#94a3b8] mb-3">Grant root authority to an Agent ID holder (owner only)</p>
+            <input id="root-agent" type="text" placeholder="Agent address (0x…)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <input id="root-amount" type="text" placeholder="Amount (BNB)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <input id="root-max-action" type="text" placeholder="Max per action (BNB)" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
             <button id="create-root-btn" class="w-full px-3 py-2 bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded text-xs text-[#22d3ee] hover:bg-[#22d3ee]/20 text-black font-semibold">Create Root</button>
@@ -164,22 +165,6 @@
       </div>
     </section>
 
-    <!-- Interaction Counter -->
-    <section class="mb-8">
-      <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
-        <h2 class="text-lg font-bold mb-4">Your Interaction Count</h2>
-        <p class="text-[#94a3b8] text-sm mb-4">
-          Each on-chain transaction with INTENTRA counts toward the 30-holder
-          Innovation Award threshold. This counter tracks your session's
-          interactions; unique holders are counted on-chain by the grantor.
-        </p>
-        <div class="flex items-center gap-4">
-          <div class="text-3xl font-bold text-[#e8eaed] mono" id="interaction-count">0</div>
-          <div class="text-sm text-[#94a3b8]">Session interactions (not unique holder count)</div>
-        </div>
-      </div>
-    </section>
-
     <!-- Transaction Log -->
     <section>
       <div class="bg-[#14151b] border border-[#272830] rounded-xl p-6">
@@ -216,12 +201,11 @@
       'function revoke(uint256 capabilityId, string calldata reason) external',
       'function getVault() external view returns (uint256, uint256, uint256, uint256, uint256)',
       'function verifyAgentID(address agent) external view returns (bool)',
-      'function getCapability(uint256 id) external view returns (uint256, uint256, uint256, address, uint256, uint256, uint256, uint256, uint256, bool, uint256, bool, bool)',
+      'function getCapability(uint256 id) external view returns (uint256, uint256, uint256, address, uint256, uint256, uint256, uint256, uint256, bool, uint256, bool, bool, uint256)',
     ];
 
     // State
     let walletClient, publicClient, currentAddress = null;
-    let interactionCount = 0;
     let contractOwner = null;
 
     async function init() {
@@ -387,11 +371,17 @@
     async function createRoot() {
       if (!walletClient || !currentAddress || !CONFIG.contractAddress) return;
 
+      const agentAddr = document.getElementById('root-agent').value;
       const amount = document.getElementById('root-amount').value;
       const maxAction = document.getElementById('root-max-action').value;
 
-      if (!amount || !maxAction) {
-        addLog('error', 'Please enter amount and max per action');
+      if (!agentAddr || !amount || !maxAction) {
+        addLog('error', 'Please enter agent address, amount, and max per action');
+        return;
+      }
+
+      if (!/^0x[0-9a-fA-F]{40}$/.test(agentAddr)) {
+        addLog('error', 'Please enter a valid agent address');
         return;
       }
 
@@ -402,7 +392,7 @@
           abi: INTENTRA_ABI,
           functionName: 'grantRoot',
           args: [
-            currentAddress,
+            agentAddr,
             BigInt(Math.floor(parseFloat(amount) * 1e18)),
             BigInt(Math.floor(parseFloat(maxAction) * 1e18)),
             ['transfer'],
@@ -415,8 +405,6 @@
         });
 
         addLog('success', `Root authority created: ${hash}`);
-        interactionCount++;
-        document.getElementById('interaction-count').textContent = interactionCount;
         await refreshVault();
       } catch (err) {
         addLog('error', `Create root failed: ${err.message}`);
@@ -426,22 +414,37 @@
     async function createDelegation() {
       if (!walletClient || !currentAddress || !CONFIG.contractAddress) return;
 
+      const parentId = document.getElementById('delegate-parent-id').value;
       const childAddr = document.getElementById('delegate-child').value;
       const amount = document.getElementById('delegate-amount').value;
       const maxAction = document.getElementById('delegate-max-action').value;
 
-      if (!childAddr || !amount || !maxAction) {
-        addLog('error', 'Please enter child address, amount, and max per action');
+      if (!parentId || !childAddr || !amount || !maxAction) {
+        addLog('error', 'Please enter parent ID, child address, amount, and max per action');
+        return;
+      }
+
+      if (!/^0x[0-9a-fA-F]{40}$/.test(childAddr)) {
+        addLog('error', 'Please enter a valid child address');
         return;
       }
 
       try {
         addLog('info', 'Creating delegation…');
-        const parentId = document.getElementById('delegate-parent-id').value;
-        if (!parentId) {
-          addLog('error', 'Please enter parent capability ID');
+
+        // Verify the caller is the parent capability's agent
+        const parentCap = await publicClient.readContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'getCapability',
+          args: [BigInt(parentId)],
+        });
+
+        if (parentCap[3].toLowerCase() !== currentAddress.toLowerCase()) {
+          addLog('error', 'You are not the agent of this capability');
           return;
         }
+
         const hash = await walletClient.writeContract({
           address: CONFIG.contractAddress,
           abi: INTENTRA_ABI,
@@ -461,8 +464,6 @@
         });
 
         addLog('success', `Delegation created: ${hash}`);
-        interactionCount++;
-        document.getElementById('interaction-count').textContent = interactionCount;
         await refreshVault();
       } catch (err) {
         addLog('error', `Create delegation failed: ${err.message}`);
@@ -497,8 +498,6 @@
         });
 
         addLog('success', `Transfer executed: ${hash}`);
-        interactionCount++;
-        document.getElementById('interaction-count').textContent = interactionCount;
         await refreshVault();
       } catch (err) {
         addLog('error', `Execute transfer failed: ${err.message}`);
@@ -526,8 +525,6 @@
         });
 
         addLog('success', `Revoked: ${hash}`);
-        interactionCount++;
-        document.getElementById('interaction-count').textContent = interactionCount;
         await refreshVault();
       } catch (err) {
         addLog('error', `Revoke failed: ${err.message}`);
@@ -553,8 +550,6 @@
         });
 
         addLog('success', `Delegation accepted: ${hash}`);
-        interactionCount++;
-        document.getElementById('interaction-count').textContent = interactionCount;
       } catch (err) {
         addLog('error', `Accept delegation failed: ${err.message}`);
       }
