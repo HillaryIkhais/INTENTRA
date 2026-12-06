@@ -16,8 +16,20 @@ async function main() {
   console.log("IntentraAuthority deployed to:", address);
   console.log("Agent ID NFT contract:", agentIdNFT);
 
-  // Verify on BscScan (requires API key)
-  // await hre.run("verify:verify", { address, constructorArguments: [agentIdNFT] });
+  // Verify on BscScan (requires BSCSCAN_API_KEY env var)
+  if (process.env.BSCSCAN_API_KEY) {
+    try {
+      await hre.run("verify:verify", {
+        address: address,
+        constructorArguments: [agentIdNFT],
+      });
+      console.log("Verified on BscScan");
+    } catch (err) {
+      console.warn("BscScan verification failed:", err.message);
+    }
+  } else {
+    console.warn("Skipping BscScan verification — set BSCSCAN_API_KEY to verify");
+  }
 }
 
 main()

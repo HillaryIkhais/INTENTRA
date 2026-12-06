@@ -122,6 +122,16 @@
             <button id="create-root-btn" class="w-full px-3 py-2 bg-[#22d3ee]/10 border border-[#22d3ee]/30 rounded text-xs text-[#22d3ee] hover:bg-[#22d3ee]/20 text-black font-semibold">Create Root</button>
           </div>
 
+          <!-- Create delegation (owner only) -->
+          <div id="create-delegation-section" class="hidden bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
+            <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Create Delegation</h3>
+            <p class="text-xs text-[#94a3b8] mb-3">Delegate bounded budget to another Agent ID holder (owner only)</p>
+            <input id="delegate-child" type="text" placeholder="Child agent address (0x…)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="delegate-amount" type="text" placeholder="Amount (BNB)" class="w-full mb-2 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <input id="delegate-max-action" type="text" placeholder="Max per action (BNB)" class="w-full mb-3 p-2 bg-[#0b0c10] border border-[#272830] rounded text-xs text-white"/>
+            <button id="create-delegation-btn" class="w-full px-3 py-2 bg-[#fbbf24]/10 border border-[#fbbf24]/30 rounded text-xs text-[#fbbf24] hover:bg-[#fbbf24]/20 text-black font-semibold">Create Delegation</button>
+          </div>
+
           <!-- Accept delegation -->
           <div class="bg-[#1c1d24] border border-[#272830] rounded-lg p-4">
             <h3 class="text-sm font-bold text-[#22d3ee] mb-3">Accept Delegation</h3>
@@ -203,6 +213,7 @@
       document.getElementById('connect-btn').addEventListener('click', connectWallet);
       document.getElementById('refresh-vault').addEventListener('click', refreshVault);
       document.getElementById('create-root-btn').addEventListener('click', createRoot);
+      document.getElementById('create-delegation-btn').addEventListener('click', createDelegation);
       document.getElementById('accept-delegation-btn').addEventListener('click', acceptDelegation);
 
       // Check if already connected
@@ -288,8 +299,9 @@
           ? 'text-xs mono font-bold text-[#4ade80]'
           : 'text-xs mono font-bold text-[#22d3ee]';
 
-        // Show create-root only for owner
+        // Show create-root and create-delegation only for owner
         document.getElementById('create-root-section').classList.toggle('hidden', !isOwner);
+        document.getElementById('create-delegation-section').classList.toggle('hidden', !isOwner);
         document.getElementById('contract-section').classList.remove('hidden');
       } catch (err) {
         addLog('warn', `Could not read contract owner: ${err.message}`);
@@ -385,6 +397,48 @@
         await refreshVault();
       } catch (err) {
         addLog('error', `Create root failed: ${err.message}`);
+      }
+    }
+
+    async function createDelegation() {
+      if (!walletClient || !currentAddress || !CONFIG.contractAddress) return;
+
+      const childAddr = document.getElementById('delegate-child').value;
+      const amount = document.getElementById('delegate-amount').value;
+      const maxAction = document.getElementById('delegate-max-action').value;
+
+      if (!childAddr || !amount || !maxAction) {
+        addLog('error', 'Please enter child address, amount, and max per action');
+        return;
+      }
+
+      try {
+        addLog('info', 'Creating delegation…');
+        const hash = await walletClient.writeContract({
+          address: CONFIG.contractAddress,
+          abi: INTENTRA_ABI,
+          functionName: 'delegate',
+          args: [
+            // parentId — we need the root capability ID; default to 1 for first root
+            BigInt(1),
+            childAddr,
+            BigInt(Math.floor(parseFloat(amount) * 1e18)),
+            BigInt(Math.floor(parseFloat(maxAction) * 1e18)),
+            ['transfer'],
+            ['NATIVE'],
+            [],
+            [],
+            true,
+            0n,
+          ],
+        });
+
+        addLog('success', `Delegation created: ${hash}`);
+        interactionCount++;
+        document.getElementById('interaction-count').textContent = interactionCount;
+        await refreshVault();
+      } catch (err) {
+        addLog('error', `Create delegation failed: ${err.message}`);
       }
     }
 

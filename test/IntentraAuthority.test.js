@@ -450,6 +450,56 @@ describe("IntentraAuthority", function () {
       const capAfter = await intentra.getCapability(rootId);
       assert.equal(capAfter[8], 0, "parent totalAllocated should be 0 after child revocation");
     });
+
+    it("nested revocation: revoking B releases B's unused allocation and invalidates C", async function () {
+      // Set up: Root A=1000 → B=600 → C=400
+      // Need a fresh root and two levels of delegation
+      const nestedRootId = await grantRootTo(agentA, 1000, 400);
+
+      // A delegates 600 to B
+      const bId = await delegateTo(nestedRootId, agentB, 600, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
+
+      // B delegates 400 to C
+      const cId = await delegateTo(bId, agentC, 400, 400, intentra.connect(agentB));
+      await accept(cId, agentC);
+
+      // C spends 200 of its 400
+      await intentra.connect(agentC).executeTransfer(
+        cId, 200, agentC.address, "c-spend-200"
+      );
+
+      // Verify state before revocation
+      const capBBefore = await intentra.getCapability(bId);
+      const capCBefore = await intentra.getCapability(cId);
+      assert.equal(capBBefore[8], 400, "B totalAllocated should be 400 before revocation");
+      assert.equal(capCBefore[7], 200, "C totalSpent should be 200");
+
+      // Revoke B — B had maxTotal=600, totalSpent=0, so unspent=600 goes back to A
+      // C is transitively revoked (descendant of B)
+      await intentra.connect(owner).revoke(bId, "revoke intermediate B");
+
+      // B and C are now revoked
+      const capBAfter = await intentra.getCapability(bId);
+      const capCAfter = await intentra.getCapability(cId);
+      assert.equal(capBAfter[11], true, "B should be revoked");
+      assert.equal(capCAfter[11], true, "C should be transitively revoked");
+
+      // C cannot execute after revocation
+      await expect(
+        intentra.connect(agentC).executeTransfer(
+          cId, 50, agentC.address, "c-after-revoke"
+        )
+      ).to.be.reverted;
+
+      // A's totalAllocated should decrease by B's unspent amount
+      // B was allocated 600 and spent 0, so 600 goes back to A
+      const capAAfter = await intentra.getCapability(nestedRootId);
+      // A originally had totalAllocated=600 (to B). B revoked → A gets back B's unspent 600
+      // But B had delegated 400 to C, which was part of B's totalAllocated, not A's directly
+      // A's totalAllocated tracks direct children only: B's 600 → now 0 after B revoked
+      assert.equal(capAAfter[8], 0, "A totalAllocated should be 0 after B revocation");
+    });
   });
 
   describe("vault accounting", function () {

@@ -509,7 +509,30 @@ contract IntentraAuthority {
             }
         }
 
+        // Revoke all descendants transitively
+        for (uint256 i = 0; i < children[capabilityId].length; i++) {
+            _revoke(children[capabilityId][i], "Ancestor revoked");
+        }
+
         emit Revoke(capabilityId, reason);
+    }
+
+    /**
+     * @dev Internal transitive revocation used by revoke(). Marks a descendant
+     * revoked and recurses into its own children. Does not release allocation
+     * (that is handled only at the direct-child boundary by revoke() above).
+     */
+    function _revoke(uint256 capabilityId, string memory reason) internal {
+        Capability storage cap = capabilities[capabilityId];
+        if (cap.revoked) return;
+
+        cap.revoked = true;
+        cap.revocationReason = reason;
+        capabilities[capabilityId] = cap;
+
+        for (uint256 i = 0; i < children[capabilityId].length; i++) {
+            _revoke(children[capabilityId][i], "Ancestor revoked");
+        }
     }
 
     // -----------------------------------------------------------------------
