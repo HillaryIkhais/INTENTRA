@@ -30,3 +30,6 @@ build/
 
 # SDK test files (unit tests stay, these are throwaways)
 packages/sdk/src/test-sdk.ts
+
+# Raw recording sidecars (final MP4 is demo/intentra-acceptance-demo.mp4)
+demo/video/

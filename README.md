@@ -30,12 +30,29 @@ who can **hire further agents**, with the entire financial commitment tree enfor
   releases unused allocation back to the parent.
 - **Vault accounting**: committed authority tracks unspent root budget; released on revocation.
 
+## Demo video
+
+`demo/intentra-acceptance-demo.mp4` (1:48) — Playwright drives the real Team Vault UI against a live local EVM. Every action is a real signed transaction; every refusal is the actual Solidity revert reason.
+
+The flow: owner grants root → agent A delegates → the child node reads **AWAITING ACCEPTANCE** → the child tries to spend before accepting and the contract refuses → the child accepts → the child delegates deeper → both children try to spend money already reserved for someone else and are refused → one legitimate transfer succeeds with a real transaction hash → the owner revokes the root → the child tries again and the lineage walk finds the revoked ancestor.
+
+13/13 DOM assertions gated the recorded take; contact sheet: `demo/intentra-acceptance-demo-verify.png`. Re-run with `node ../gapline/scripts/build-video.sh demo/intentra-demo.json demo/video`.
+
+## What is real, and what is not
+
+| Real | Not done |
+| --- | --- |
+| Contract logic, deployed bytecode and authorization rules are identical on the local chain and on BNB Chain | The demo runs on a **local Hardhat node (chainId 31337)**, labelled as such on every screen — it is not BNB mainnet |
+| Every button sends a real signed transaction; refusals are real revert reasons | No BNB mainnet deployment yet: no funded deployer key in this environment |
+| Agent ID ownership is checked by `balanceOf` against the official ERC-721 | The local Agent ID is a stand-in contract; the mainnet check targets `0x60b9262456de011f7d15a54cdd8c48baaa8b022f` |
+| Budget reservation and transitive revocation verified by 39 passing tests | **0 of 30** real Agent ID holders have interacted with the submitted contract — the Innovation Award threshold is unmet |
+
 ## Quick Start (Local Demo)
 
 ```bash
 cd intentra-bnb
 npm install
-npx hardhat test        # 32 tests, all passing
+npx hardhat test        # 39 tests, all passing
 node scripts/demo-server.js   # Local Hardhat chain + UI at http://127.0.0.1:5180
 ```
 
