@@ -472,11 +472,15 @@ describe("IntentraAuthority", function () {
       // Verify state before revocation
       const capBBefore = await intentra.getCapability(bId);
       const capCBefore = await intentra.getCapability(cId);
+      const subtreeBBefore = await intentra.getSubtreeSpent(bId);
+      const subtreeABefore = await intentra.getSubtreeSpent(nestedRootId);
       assert.equal(capBBefore[8], 400, "B totalAllocated should be 400 before revocation");
       assert.equal(capCBefore[7], 200, "C totalSpent should be 200");
+      assert.equal(subtreeBBefore, 200, "B subtreeSpent should be 200 (C's spending)");
+      assert.equal(subtreeABefore, 200, "A subtreeSpent should be 200 (C's spending propagated up)");
 
-      // Revoke B — B had maxTotal=600, totalSpent=0, so unspent=600 goes back to A
-      // C is transitively revoked (descendant of B)
+      // Revoke B — C is transitively revoked. B's unspent = maxTotal - subtreeSpent = 600 - 200 = 400.
+      // That 400 goes back to A. A retains 200 (the amount C already consumed).
       await intentra.connect(owner).revoke(bId, "revoke intermediate B");
 
       // B and C are now revoked
@@ -492,13 +496,178 @@ describe("IntentraAuthority", function () {
         )
       ).to.be.reverted;
 
-      // A's totalAllocated should decrease by B's unspent amount
-      // B was allocated 600 and spent 0, so 600 goes back to A
+      // A's totalAllocated should decrease by B's genuinely unspent amount (400),
+      // but retain 200 representing what C already spent.
       const capAAfter = await intentra.getCapability(nestedRootId);
-      // A originally had totalAllocated=600 (to B). B revoked → A gets back B's unspent 600
-      // But B had delegated 400 to C, which was part of B's totalAllocated, not A's directly
-      // A's totalAllocated tracks direct children only: B's 600 → now 0 after B revoked
-      assert.equal(capAAfter[8], 0, "A totalAllocated should be 0 after B revocation");
+      assert.equal(capAAfter[8], 200, "A totalAllocated should be 200 after B revocation (C spent 200)");
+    });
+
+    it("cannot over-delegate after descendant spending consumed allocation", async function () {
+      // A=1000 → B=600 → C=400. C spends 200.
+      // A's subtreeSpent = 200. A's totalAllocated = 600 (to B).
+      // A's allocatable headroom = 1000 - 0 - 600 = 400. But 200 of that 400
+      // is already consumed by C via B. So A can only delegate 200 more.
+      const nestedRootId = await grantRootTo(agentA, 1000, 400);
+
+      const bId = await delegateTo(nestedRootId, agentB, 600, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
+
+      const cId = await delegateTo(bId, agentC, 400, 400, intentra.connect(agentB));
+      await accept(cId, agentC);
+
+      await intentra.connect(agentC).executeTransfer(
+        cId, 200, agentC.address, "c-spend-200"
+      );
+
+      // A's totalAllocated is 600 (to B). A's headroom = 1000 - 0 - 600 = 400.
+      // But C spent 200 through B, so only 200 of that 400 is genuinely free.
+      // Trying to delegate 801 should fail.
+      await expect(
+        intentra.connect(agentA).delegate(
+          nestedRootId, agentD.address, 801, 100,
+          ["transfer"], ["NATIVE"], [],
+          [], true, 0
+        )
+      ).to.be.revertedWith("BUDGET_RESERVATION: would exceed parent max_total");
+
+      // Delegating exactly 200 should succeed (200 = 400 headroom - 200 consumed).
+      await intentra.connect(agentA).delegate(
+        nestedRootId, agentD.address, 200, 100,
+        ["transfer"], ["NATIVE"], [],
+        [], true, 0
+      );
+    });
+
+    it("revoking C directly releases only C's unused allocation to B", async function () {
+      // A=1000 → B=600 → C=400. C spends 200.
+      const nestedRootId = await grantRootTo(agentA, 1000, 400);
+
+      const bId = await delegateTo(nestedRootId, agentB, 600, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
+
+      const cId = await delegateTo(bId, agentC, 400, 400, intentra.connect(agentB));
+      await accept(cId, agentC);
+
+      await intentra.connect(agentC).executeTransfer(
+        cId, 200, agentC.address, "c-spend-200"
+      );
+
+      // C's subtreeSpent = 200. C's unspent = 400 - 200 = 200.
+      // Revoking C releases 200 back to B's totalAllocated.
+      const capBBefore = await intentra.getCapability(bId);
+      assert.equal(capBBefore[8], 400, "B totalAllocated should be 400 before C revocation");
+
+      await intentra.connect(owner).revoke(cId, "revoke C directly");
+
+      const capBAfter = await intentra.getCapability(bId);
+      // B's totalAllocated was 400 (to C). C's unused 200 returns to B.
+      assert.equal(capBAfter[8], 200, "B totalAllocated should be 200 after C revocation");
+
+      // C cannot execute after revocation
+      await expect(
+        intentra.connect(agentC).executeTransfer(
+          cId, 50, agentC.address, "c-after-revoke"
+        )
+      ).to.be.reverted;
+    });
+
+    it("B can re-delegate genuinely available authority after downstream spending", async function () {
+      // A=1000 → B=600 → C=400. C spends 200.
+      const nestedRootId = await grantRootTo(agentA, 1000, 400);
+
+      const bId = await delegateTo(nestedRootId, agentB, 600, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
+
+      const cId = await delegateTo(bId, agentC, 400, 400, intentra.connect(agentB));
+      await accept(cId, agentC);
+
+      await intentra.connect(agentC).executeTransfer(
+        cId, 200, agentC.address, "c-spend-200"
+      );
+
+      // B's maxTotal=600, totalSpent=0, totalAllocated=400 (to C).
+      // B's own headroom = 600 - 0 - 400 = 200.
+      // C spent 200 from C's own allocation, not B's own unspent.
+      // So B can delegate 200 more.
+      await intentra.connect(agentB).delegate(
+        bId, agentD.address, 200, 100,
+        ["transfer"], ["NATIVE"], [],
+        [], true, 0
+      );
+
+      // And should NOT be able to delegate 201 more
+      await expect(
+        intentra.connect(agentB).delegate(
+          bId, agentD.address, 201, 100,
+          ["transfer"], ["NATIVE"], [],
+          [], true, 0
+        )
+      ).to.be.revertedWith("BUDGET_RESERVATION: would exceed parent max_total");
+    });
+
+    it("root revocation still invalidates all descendants with subtree spending", async function () {
+      // A=1000 → B=600 → C=400. C spends 200.
+      const nestedRootId = await grantRootTo(agentA, 1000, 400);
+
+      const bId = await delegateTo(nestedRootId, agentB, 600, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
+
+      const cId = await delegateTo(bId, agentC, 400, 400, intentra.connect(agentB));
+      await accept(cId, agentC);
+
+      await intentra.connect(agentC).executeTransfer(
+        cId, 200, agentC.address, "c-spend-200"
+      );
+
+      // Revoke root — everything dies
+      await intentra.connect(owner).revoke(nestedRootId, "revoke root");
+
+      // All capabilities are revoked
+      assert.equal((await intentra.getCapability(nestedRootId))[11], true, "A revoked");
+      assert.equal((await intentra.getCapability(bId))[11], true, "B revoked");
+      assert.equal((await intentra.getCapability(cId))[11], true, "C revoked");
+
+      // None can execute
+      await expect(
+        intentra.connect(agentA).executeTransfer(nestedRootId, 10, agentC.address, "a-after-root-revoke")
+      ).to.be.reverted;
+      await expect(
+        intentra.connect(agentB).executeTransfer(bId, 10, agentC.address, "b-after-root-revoke")
+      ).to.be.reverted;
+      await expect(
+        intentra.connect(agentC).executeTransfer(cId, 10, agentC.address, "c-after-root-revoke")
+      ).to.be.reverted;
+    });
+
+    it("deeper delegation tree produces correct aggregate spending", async function () {
+      // A=1000 → B=500 → C=300 → D=200. D spends 100.
+      const rootId = await grantRootTo(agentA, 1000, 400);
+      const bId = await delegateTo(rootId, agentB, 500, 400, intentra.connect(agentA));
+      await accept(bId, agentB);
+      const cId = await delegateTo(bId, agentC, 300, 300, intentra.connect(agentB));
+      await accept(cId, agentC);
+      const dId = await delegateTo(cId, agentD, 200, 200, intentra.connect(agentC));
+      await accept(dId, agentD);
+
+      await intentra.connect(agentD).executeTransfer(
+        dId, 100, agentD.address, "d-spend-100"
+      );
+
+      // subtreeSpent should be 100 at every level
+      assert.equal(await intentra.getSubtreeSpent(dId), 100, "D subtreeSpent = 100");
+      assert.equal(await intentra.getSubtreeSpent(cId), 100, "C subtreeSpent = 100");
+      assert.equal(await intentra.getSubtreeSpent(bId), 100, "B subtreeSpent = 100");
+      assert.equal(await intentra.getSubtreeSpent(rootId), 100, "A subtreeSpent = 100");
+
+      // Revoke C — C's unspent = 300 - 100 = 200 goes back to B
+      const capBBefore = await intentra.getCapability(bId);
+      assert.equal(capBBefore[8], 300, "B totalAllocated = 300 before C revocation");
+
+      await intentra.connect(owner).revoke(cId, "revoke C");
+
+      const capBAfter = await intentra.getCapability(bId);
+      // B's totalAllocated was 300 (to C). C's unused 200 returns to B.
+      assert.equal(capBAfter[8], 100, "B totalAllocated = 100 after C revocation");
     });
   });
 

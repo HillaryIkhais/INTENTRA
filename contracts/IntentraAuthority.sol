@@ -114,6 +114,12 @@ contract IntentraAuthority {
     uint256 public vaultCommitted;
     uint256 public liveRootCount;
 
+    // Subtree spending: aggregate amount spent by this capability and all
+    // descendants. Used to compute the genuinely unspent authority when a
+    // non-root capability is revoked, so that money already spent downstream
+    // is never reallocated upstream.
+    mapping(uint256 => uint256) public subtreeSpent;
+
     // Agent ID integration
     address public agentIdNFT; // ERC-721 contract address
 
@@ -417,6 +423,16 @@ contract IntentraAuthority {
         _authorizeAction(cap, "transfer", "NATIVE", amount, recipient);
 
         // Reserve spend before external effect
+        // Record spending against this capability and all ancestors so that
+        // revocation releases only genuinely unspent authority.
+        subtreeSpent[capabilityId] += amount;
+        uint256 cursor = cap.parentId;
+        uint256 hops = 0;
+        while (cursor != 0 && hops <= MAX_DEPTH) {
+            subtreeSpent[cursor] += amount;
+            cursor = capabilities[cursor].parentId;
+            hops++;
+        }
         cap.totalSpent += amount;
         capabilities[capabilityId] = cap;
 
@@ -500,9 +516,13 @@ contract IntentraAuthority {
             _releaseRoot(capabilityId);
         } else {
             // Release child's unused allocation back to parent so the parent
-            // can re-delegate it to another child.
+            // can re-delegate it to another child. Unspent is computed against
+            // subtree spending (this capability plus all descendants), so
+            // money already consumed downstream is never reallocated upstream.
             Capability storage parent = capabilities[cap.parentId];
-            uint256 unspent = cap.maxTotal - cap.totalSpent;
+            uint256 unspent = cap.maxTotal > subtreeSpent[capabilityId]
+                ? cap.maxTotal - subtreeSpent[capabilityId]
+                : 0;
             if (unspent > 0) {
                 parent.totalAllocated -= unspent;
                 capabilities[cap.parentId] = parent;
@@ -590,6 +610,15 @@ contract IntentraAuthority {
             c.maxPerAction, c.totalSpent, c.totalAllocated,
             c.canDelegate, c.expiresAt, c.revoked, c.accepted, c.acceptedAt
         );
+    }
+
+    /**
+     * @notice Returns the aggregate amount spent by this capability and all
+     * of its descendants. Used to compute genuinely unspent authority on
+     * revocation.
+     */
+    function getSubtreeSpent(uint256 id) external view returns (uint256) {
+        return subtreeSpent[id];
     }
 
     /**

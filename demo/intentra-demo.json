@@ -16,7 +16,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -24,7 +24,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -32,7 +32,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -40,7 +40,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -49,8 +49,8 @@
       ],
       "expect": {
         "visible": [
-          "#tree .tree-node[data-cap-id=\"2\"]",
-          "#tree .tree-node[data-cap-id=\"2\"][data-accepted=\"false\"]"
+          "#tree .node[data-cap-id=\"2\"]",
+          "#tree .node[data-cap-id=\"2\"][data-accepted=\"false\"]"
         ]
       },
       "holdMs": 0
@@ -64,12 +64,12 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         }
       ],
       "expect": {
         "visible": [
-          "#tree .tree-node[data-cap-id=\"2\"][data-accepted=\"false\"]"
+          "#tree .node[data-cap-id=\"2\"][data-accepted=\"false\"]"
         ]
       },
       "holdMs": 0
@@ -83,7 +83,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -91,7 +91,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -114,7 +114,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         }
       ],
       "expect": {
@@ -133,7 +133,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -141,7 +141,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -150,7 +150,7 @@
       ],
       "expect": {
         "visible": [
-          "#tree .tree-node[data-cap-id=\"2\"][data-accepted=\"true\"]"
+          "#tree .node[data-cap-id=\"2\"][data-accepted=\"true\"]"
         ]
       },
       "holdMs": 0
@@ -164,7 +164,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -172,7 +172,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -180,7 +180,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -189,8 +189,8 @@
       ],
       "expect": {
         "visible": [
-          "#tree .tree-node[data-cap-id=\"3\"][data-accepted=\"true\"]",
-          "#tree .tree-node[data-cap-id=\"2\"][data-usable=\"true\"]"
+          "#tree .node[data-cap-id=\"3\"][data-accepted=\"true\"]",
+          "#tree .node[data-cap-id=\"2\"][data-usable=\"true\"]"
         ]
       },
       "holdMs": 0
@@ -204,7 +204,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -212,7 +212,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -235,7 +235,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         }
       ],
       "expect": {
@@ -254,7 +254,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -262,7 +262,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -285,7 +285,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -293,7 +293,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -316,7 +316,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -324,7 +324,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -333,7 +333,7 @@
       ],
       "expect": {
         "visible": [
-          "#tree .tree-node[data-cap-id=\"1\"][data-revoked=\"true\"]"
+          "#tree .node[data-cap-id=\"1\"][data-revoked=\"true\"]"
         ]
       },
       "holdMs": 0
@@ -347,7 +347,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "click",
@@ -355,7 +355,7 @@
         },
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         },
         {
           "action": "scroll",
@@ -374,7 +374,7 @@
       "steps": [
         {
           "action": "wait",
-          "ms": 700
+          "ms": 2000
         }
       ],
       "expect": {
