@@ -1,84 +1,84 @@
 [
   {
     "type": "click",
-    "t": 2278,
+    "t": 2332,
     "x": 777,
     "y": 1955,
     "selector": "#act-reset"
   },
   {
     "type": "click",
-    "t": 4397,
+    "t": 4459,
     "x": 227,
     "y": 136,
     "selector": "#act-grantRoot"
   },
   {
     "type": "click",
-    "t": 6705,
+    "t": 6485,
     "x": 248,
     "y": 333,
     "selector": "#act-delegateAB"
   },
   {
     "type": "click",
-    "t": 12852,
+    "t": 20797,
     "x": 261,
     "y": 450,
     "selector": "#act-spendBeforeAccept"
   },
   {
     "type": "click",
-    "t": 19386,
+    "t": 34498,
     "x": 211,
     "y": 450,
     "selector": "#act-acceptAB"
   },
   {
     "type": "click",
-    "t": 23502,
+    "t": 42052,
     "x": 248,
     "y": 450,
     "selector": "#act-delegateBC"
   },
   {
     "type": "click",
-    "t": 25538,
+    "t": 44084,
     "x": 211,
     "y": 626,
     "selector": "#act-acceptBC"
   },
   {
     "type": "click",
-    "t": 29635,
+    "t": 51214,
     "x": 282,
     "y": 450,
     "selector": "#act-attackA"
   },
   {
     "type": "click",
-    "t": 35768,
+    "t": 66963,
     "x": 282,
     "y": 450,
     "selector": "#act-attackB"
   },
   {
     "type": "click",
-    "t": 39869,
+    "t": 76997,
     "x": 242,
     "y": 450,
     "selector": "#act-spendA"
   },
   {
     "type": "click",
-    "t": 43968,
+    "t": 87282,
     "x": 222,
     "y": 519,
     "selector": "#act-revokeRoot"
   },
   {
     "type": "click",
-    "t": 48067,
+    "t": 95647,
     "x": 257,
     "y": 717,
     "selector": "#act-attackAfterRevoke"
