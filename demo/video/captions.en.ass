@@ -13,16 +13,16 @@ Style: Caption,Arial,40,&H00FFFFFF,&H000000FF,&H00101010,&HA0000000,0,0,0,0,100,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
-Dialogue: 0,0:00:00.204,0:00:07.704,Caption,,0,0,0,,You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node.
-Dialogue: 0,0:00:09.453,0:00:17.378,Caption,,0,0,0,,Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend.
-Dialogue: 0,0:00:18.775,0:00:22.944,Caption,,0,0,0,,So Agent B tries to spend it anyway. Watch the contract.
-Dialogue: 0,0:00:23.984,0:00:30.918,Caption,,0,0,0,,Rejected. Not because of a policy document, but because the lineage walk says this capability is not live.
-Dialogue: 0,0:00:32.451,0:00:38.633,Caption,,0,0,0,,Now Agent B accepts. One transaction, signed by B, and the capability goes live.
-Dialogue: 0,0:00:40.015,0:00:47.794,Caption,,0,0,0,,Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for.
-Dialogue: 0,0:00:49.196,0:00:54.120,Caption,,0,0,0,,So Agent A tries to spend twenty five. Watch what the contract does.
-Dialogue: 0,0:00:55.506,0:01:03.541,Caption,,0,0,0,,Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract.
-Dialogue: 0,0:01:04.936,0:01:13.430,Caption,,0,0,0,,Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper.
-Dialogue: 0,0:01:14.965,0:01:23.863,Caption,,0,0,0,,Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash.
-Dialogue: 0,0:01:25.263,0:01:32.190,Caption,,0,0,0,,Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree.
-Dialogue: 0,0:01:33.590,0:01:40.373,Caption,,0,0,0,,Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone.
-Dialogue: 0,0:01:41.819,0:01:46.993,Caption,,0,0,0,,Agent autonomy should be delegable. Financial authority should never be expandable.
+Dialogue: 0,0:00:00.908,0:00:11.982,Caption,,0,0,0,,Agent A gets zero point six BNB, proposing zero point four BNB to B.
+Dialogue: 0,0:00:11.929,0:00:18.254,Caption,,0,0,0,,Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain.
+Dialogue: 0,0:00:21.251,0:00:25.851,Caption,,0,0,0,,So B tries to spend zero point zero five BNB anyway.
+Dialogue: 0,0:00:26.436,0:00:33.561,Caption,,0,0,0,,Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent.
+Dialogue: 0,0:00:34.766,0:00:39.266,Caption,,0,0,0,,Agent B accepts. Now its bounded budget is live.
+Dialogue: 0,0:00:42.345,0:00:51.420,Caption,,0,0,0,,Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved.
+Dialogue: 0,0:00:51.563,0:00:57.713,Caption,,0,0,0,,Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B.
+Dialogue: 0,0:00:57.889,0:01:03.964,Caption,,0,0,0,,Refused. No matter which agent asks, spent plus reserved can never exceed what was granted.
+Dialogue: 0,0:01:07.333,0:01:13.683,Caption,,0,0,0,,Agent B tries the same trick one level down, spending money already promised to C. Same refusal.
+Dialogue: 0,0:01:17.488,0:01:25.088,Caption,,0,0,0,,A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash.
+Dialogue: 0,0:01:27.779,0:01:33.053,Caption,,0,0,0,,Revoke Agent A's mandate. Every delegation beneath it dies at once.
+Dialogue: 0,0:01:36.110,0:01:42.010,Caption,,0,0,0,,Agent B tries to spend again. The chain finds the revoked ancestor. Refused.
+Dialogue: 0,0:01:44.292,0:01:53.667,Caption,,0,0,0,,Give agents bounded budgets. An agent can propose. It cannot authorize.

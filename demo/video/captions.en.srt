@@ -1,51 +1,52 @@
 1
-00:00:00,204 --> 00:00:07,704
-You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node.
+00:00:00,908 --> 00:00:11,982
+Agent A gets zero point six BNB, proposing zero point four BNB to B.
 
 2
-00:00:09,453 --> 00:00:17,378
-Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend.
+00:00:11,929 --> 00:00:18,254
+Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain.
 
 3
-00:00:18,775 --> 00:00:22,944
-So Agent B tries to spend it anyway. Watch the contract.
+00:00:21,251 --> 00:00:25,851
+So B tries to spend zero point zero five BNB anyway.
 
 4
-00:00:23,984 --> 00:00:30,918
-Rejected. Not because of a policy document, but because the lineage walk says this capability is not live.
+00:00:26,436 --> 00:00:33,561
+Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent.
 
 5
-00:00:32,451 --> 00:00:38,633
-Now Agent B accepts. One transaction, signed by B, and the capability goes live.
+00:00:34,766 --> 00:00:39,266
+Agent B accepts. Now its bounded budget is live.
 
 6
-00:00:40,015 --> 00:00:47,794
-Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for.
+00:00:42,345 --> 00:00:51,420
+Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved.
 
 7
-00:00:49,196 --> 00:00:54,120
-So Agent A tries to spend twenty five. Watch what the contract does.
+00:00:51,563 --> 00:00:57,713
+Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B.
 
 8
-00:00:55,506 --> 00:01:03,541
-Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract.
+00:00:57,889 --> 00:01:03,964
+Refused. No matter which agent asks, spent plus reserved can never exceed what was granted.
 
 9
-00:01:04,936 --> 00:01:13,430
-Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper.
+00:01:07,333 --> 00:01:13,683
+Agent B tries the same trick one level down, spending money already promised to C. Same refusal.
 
 10
-00:01:14,965 --> 00:01:23,863
-Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash.
+00:01:17,488 --> 00:01:25,088
+A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash.
 
 11
-00:01:25,263 --> 00:01:32,190
-Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree.
+00:01:27,779 --> 00:01:33,053
+Revoke Agent A's mandate. Every delegation beneath it dies at once.
 
 12
-00:01:33,590 --> 00:01:40,373
-Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone.
+00:01:36,110 --> 00:01:42,010
+Agent B tries to spend again. The chain finds the revoked ancestor. Refused.
 
 13
-00:01:41,819 --> 00:01:46,993
-Agent autonomy should be delegable. Financial authority should never be expandable.
+00:01:44,292 --> 00:01:53,667
+Give agents bounded budgets. An agent can propose. It cannot authorize.
+

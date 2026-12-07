@@ -32,11 +32,11 @@ who can **hire further agents**, with the entire financial commitment tree enfor
 
 ## Demo video
 
-`demo/intentra-acceptance-demo.mp4` (1:50) — Playwright drives the real Team Vault UI against a live local EVM. Every action is a real signed transaction; every refusal is the actual Solidity revert reason.
+`demo/intentra-acceptance-demo.mp4` (1:53) — Playwright drives the real Team Vault UI against a live local EVM. Every action is a real signed transaction; every refusal is the actual Solidity revert reason.
 
 The flow: owner grants root → agent A delegates → the child node reads **AWAITING ACCEPTANCE** → the child tries to spend before accepting and the contract refuses → the child accepts → the child delegates deeper → both children try to spend money already reserved for someone else and are refused → one legitimate transfer succeeds with a real transaction hash → the owner revokes the root → the child tries again and the lineage walk finds the revoked ancestor.
 
-13/13 DOM assertions gated the recorded take; contact sheet: `demo/intentra-acceptance-demo-verify.png`. Re-run with `node ../gapline/scripts/build-video.sh demo/intentra-demo.json demo/video`.
+13/13 DOM assertions gated the recorded take; contact sheet: `demo/intentra-acceptance-demo-verify.png`. Re-run with `bash ../gapline/scripts/build-video.sh demo/intentra-demo.json demo/video`.
 
 ## What is real, and what is not
 

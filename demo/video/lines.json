@@ -2,69 +2,69 @@
   "tag": "en",
   "lines": [
     {
-      "atMs": 204,
-      "endMs": 9453,
-      "text": "You gave an AI agent team sixty dollars. Agent A delegated forty of it to Agent B. But look at the badge on B's node."
+      "atMs": 558,
+      "endMs": 11579,
+      "text": "Agent A gets zero point six BNB, proposing zero point four BNB to B."
     },
     {
-      "atMs": 9453,
-      "endMs": 18775,
-      "text": "Awaiting acceptance. A delegation is not a grant. Until Agent B agrees to it, that forty dollars is not B's to spend."
+      "atMs": 11579,
+      "endMs": 20901,
+      "text": "Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain."
     },
     {
-      "atMs": 18775,
-      "endMs": 23984,
-      "text": "So Agent B tries to spend it anyway. Watch the contract."
+      "atMs": 20901,
+      "endMs": 26086,
+      "text": "So B tries to spend zero point zero five BNB anyway."
     },
     {
-      "atMs": 23984,
-      "endMs": 32451,
-      "text": "Rejected. Not because of a policy document, but because the lineage walk says this capability is not live."
+      "atMs": 26086,
+      "endMs": 34416,
+      "text": "Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent."
     },
     {
-      "atMs": 32451,
-      "endMs": 40015,
-      "text": "Now Agent B accepts. One transaction, signed by B, and the capability goes live."
+      "atMs": 34416,
+      "endMs": 41995,
+      "text": "Agent B accepts. Now its bounded budget is live."
     },
     {
-      "atMs": 40015,
-      "endMs": 49196,
-      "text": "Agent B delegates twenty down to Agent C, and C accepts too. Now the tree is live, and the money is spoken for."
+      "atMs": 41995,
+      "endMs": 51213,
+      "text": "Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved."
     },
     {
-      "atMs": 49196,
-      "endMs": 55506,
-      "text": "So Agent A tries to spend twenty five. Watch what the contract does."
+      "atMs": 51213,
+      "endMs": 57539,
+      "text": "Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B."
     },
     {
-      "atMs": 55506,
-      "endMs": 64936,
-      "text": "Budget reservation. Agent A's forty dollars were already promised to Agent B, so the transaction is rejected at the contract."
+      "atMs": 57539,
+      "endMs": 66984,
+      "text": "Refused. No matter which agent asks, spent plus reserved can never exceed what was granted."
     },
     {
-      "atMs": 64936,
-      "endMs": 74965,
-      "text": "Agent B tries the same trick one level down, spending money it has already promised to Agent C. Same refusal, one level deeper."
+      "atMs": 66984,
+      "endMs": 77138,
+      "text": "Agent B tries the same trick one level down, spending money already promised to C. Same refusal."
     },
     {
-      "atMs": 74965,
-      "endMs": 85263,
-      "text": "Now a legitimate transfer. Agent A spends fifteen, inside its own headroom. Real value moves, and you get a real transaction hash."
+      "atMs": 77138,
+      "endMs": 87429,
+      "text": "A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash."
     },
     {
-      "atMs": 85263,
-      "endMs": 93590,
-      "text": "Then the owner revokes the root. Every descendant authority dies with it, at every execution boundary in the tree."
+      "atMs": 87429,
+      "endMs": 95761,
+      "text": "Revoke Agent A's mandate. Every delegation beneath it dies at once."
     },
     {
-      "atMs": 93590,
-      "endMs": 101819,
-      "text": "Agent B tries to spend again. The lineage walk finds the revoked ancestor, and the authority is gone."
+      "atMs": 95761,
+      "endMs": 103943,
+      "text": "Agent B tries to spend again. The chain finds the revoked ancestor. Refused."
     },
     {
-      "atMs": 101819,
-      "endMs": 108399,
-      "text": "Agent autonomy should be delegable. Financial authority should never be expandable."
+      "atMs": 103943,
+      "endMs": 110516,
+      "text": "Give agents bounded budgets. An agent can propose. It cannot authorize."
     }
   ]
 }
