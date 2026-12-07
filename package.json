@@ -20,7 +20,7 @@
     "demo": "tsx src/demo.ts",
     "cli": "tsx src/cli.ts",
     "track-b": "tsx src/track-b-demo.ts",
-    "test": "vitest run"
+    "test": "hardhat test"
   },
   "keywords": [
     "binance",
