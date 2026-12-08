@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US">
+<voice name="bf_emma">
+<!-- scene 0 -->
+<p><emphasis level="moderate">Unrestricted wallet access is dangerous</emphasis>.<break time="300ms"/>Agent A gets a <emphasis level="moderate">zero point six BNB</emphasis> mandate, proposing a <emphasis level="moderate">zero point four BNB</emphasis> delegation to B.</p>
+<break time="450ms"/>
+<!-- scene 1 -->
+<p>With INTENTRA, <emphasis level="moderate">nothing is spendable yet</emphasis>.<break time="300ms"/>A <emphasis level="moderate">proposal isn't a grant</emphasis>.<break time="300ms"/>B has to <emphasis level="moderate">accept on-chain</emphasis> before any budget goes live.</p>
+<break time="450ms"/>
+<!-- scene 2 -->
+<p>So B tries to spend <emphasis level="moderate">zero point zero five BNB</emphasis> anyway.</p>
+<break time="450ms"/>
+<!-- scene 3 -->
+<p><emphasis level="moderate">Refused</emphasis>.<break time="300ms"/>The contract checks B's accepted status and the <emphasis level="moderate">whole lineage</emphasis>, not a policy document.<break time="300ms"/><emphasis level="moderate">Nothing has been spent</emphasis>.</p>
+<break time="450ms"/>
+<!-- scene 4 -->
+<p>Once B accepts, its own <emphasis level="moderate">bounded budget</emphasis> becomes active.<break time="300ms"/>B can spend <emphasis level="moderate">inside</emphasis> what A reserved, but <emphasis level="moderate">not outside</emphasis> it.</p>
+<break time="450ms"/>
+<!-- scene 5 -->
+<p>B can hire C too.<break time="300ms"/>But <emphasis level="moderate">hiring doesn't create extra money</emphasis>.<break time="300ms"/>B reserves <emphasis level="moderate">zero point two BNB</emphasis> for C.<break time="300ms"/>C must accept.<break time="300ms"/>B's <emphasis level="moderate">already-promised</emphasis> budget is no longer B's to spend.</p>
+<break time="450ms"/>
+<!-- scene 6 -->
+<p>A tries to spend <emphasis level="moderate">zero point two five BNB</emphasis>.<break time="300ms"/>But <emphasis level="moderate">zero point four</emphasis> is already <emphasis level="moderate">reserved</emphasis> for B.<break time="300ms"/>A only has <emphasis level="moderate">zero point two left</emphasis>.</p>
+<break time="450ms"/>
+<!-- scene 7 -->
+<p>Refused.<break time="300ms"/>No matter which agent asks, <emphasis level="moderate">spent plus reserved</emphasis> can <emphasis level="moderate">never exceed</emphasis> <emphasis level="moderate">what was granted</emphasis> at any node.</p>
+<break time="450ms"/>
+<!-- scene 8 -->
+<p>B tries the <emphasis level="moderate">same trick</emphasis> <emphasis level="moderate">one level down</emphasis>.<break time="300ms"/>It wants to spend zero point two five against C's reservation.<break time="300ms"/>But only zero point two is available.<break time="300ms"/><emphasis level="moderate">Same refusal</emphasis>.</p>
+<break time="450ms"/>
+<!-- scene 9 -->
+<p>A <emphasis level="moderate">real spend</emphasis> inside <emphasis level="moderate">remaining headroom</emphasis> works.<break time="300ms"/>A spends zero point one five BNB.<break time="300ms"/>You get a <emphasis level="moderate">real transaction hash</emphasis>.<break time="300ms"/><emphasis level="moderate">No fake receipts</emphasis>.</p>
+<break time="450ms"/>
+<!-- scene 10 -->
+<p><emphasis level="moderate">Revoke</emphasis> A's mandate.<break time="300ms"/><emphasis level="moderate">Everything beneath it dies</emphasis>.<break time="300ms"/>B, C, future spending, remaining delegation.<break time="300ms"/>Revocation doesn't just stop B.<break time="300ms"/>It kills the <emphasis level="moderate">whole subtree</emphasis>.</p>
+<break time="450ms"/>
+<!-- scene 11 -->
+<p>B tries to spend again.<break time="300ms"/>The contract walks B's lineage, finds the <emphasis level="moderate">revoked ancestor</emphasis>, and rejects it.<break time="300ms"/>No spending after revocation.</p>
+<break time="450ms"/>
+<!-- scene 12 -->
+<p>INTENTRA uses <emphasis level="moderate">BNB Chain</emphasis> and <emphasis level="moderate">Agent ID</emphasis> to make agent authority enforceable on-chain.<break time="300ms"/><emphasis level="moderate">Bounded budgets</emphasis>.<break time="300ms"/>Accepted delegation.<break time="300ms"/>Agents hiring agents.<break time="300ms"/>And revocation that takes down the whole tree.<break time="300ms"/>An <emphasis level="moderate">agent can propose</emphasis>.<break time="300ms"/>It <emphasis level="moderate">cannot authorize</emphasis>.</p>
+<break time="450ms"/>
+</voice>
+</speak>

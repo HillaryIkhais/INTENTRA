@@ -8,7 +8,7 @@ Awards targeted: **Application Innovation Award** ($10,000) and **Ecosystem Pion
 
 | Artifact | What it shows | Status |
 | --- | --- | --- |
-| `demo/intentra-acceptance-demo.mp4` (1:53) | Real UI, real signed transactions on a local EVM: grant → delegate → awaiting acceptance → spend-before-accept refused → accept → deeper delegation → double-commitment refused at two levels → legitimate transfer with tx hash → root revoked → post-revocation spend refused | Captured, 13/13 assertions passed |
+| `demo/intentra-acceptance-demo.mp4` (1:55) | Real UI, real signed transactions on a local EVM: grant → delegate → awaiting acceptance → spend-before-accept refused → accept → deeper delegation → double-commitment refused at two levels → legitimate transfer with tx hash → root revoked → post-revocation spend refused | Captured, 13/13 assertions passed |
 | `demo/intentra-acceptance-demo-verify.png` | Contact sheet of the recorded take | Captured |
 | `demo/intentra-demo.json` | Re-runnable demo script | Passing |
 | `demo/agentid-census.json` | Census of Agent ID holders on BSC (175 distinct holders found) | Recorded — a lower bound, not a participation list |
