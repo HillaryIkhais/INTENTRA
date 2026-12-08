@@ -7,162 +7,162 @@
   "timeline": [
     {
       "index": 0,
-      "atMs": 558,
-      "endMs": 11579,
-      "say": "Agent A gets zero point six BNB, proposing zero point four BNB to B."
+      "atMs": 188,
+      "endMs": 11541,
+      "say": "Unrestricted wallet access is dangerous. Agent A gets a zero point six BNB mandate, proposing a zero point four BNB delegation to B."
     },
     {
       "index": 1,
-      "atMs": 11579,
-      "endMs": 20901,
-      "say": "Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain."
+      "atMs": 11541,
+      "endMs": 20884,
+      "say": "With INTENTRA, nothing is spendable yet. A proposal isn't a grant. B has to accept on-chain before any budget goes live."
     },
     {
       "index": 2,
-      "atMs": 20901,
-      "endMs": 26086,
+      "atMs": 20884,
+      "endMs": 26090,
       "say": "So B tries to spend zero point zero five BNB anyway."
     },
     {
       "index": 3,
-      "atMs": 26086,
-      "endMs": 34416,
-      "say": "Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent."
+      "atMs": 26090,
+      "endMs": 34482,
+      "say": "Refused. The contract checks B's accepted status and the whole lineage, not a policy document. Nothing has been spent."
     },
     {
       "index": 4,
-      "atMs": 34416,
-      "endMs": 41995,
-      "say": "Agent B accepts. Now its bounded budget is live."
+      "atMs": 34482,
+      "endMs": 42174,
+      "say": "Once B accepts, its own bounded budget becomes active. B can spend inside what A reserved, but not outside it."
     },
     {
       "index": 5,
-      "atMs": 41995,
-      "endMs": 51213,
-      "say": "Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved."
+      "atMs": 42174,
+      "endMs": 51701,
+      "say": "B can hire C too. But hiring doesn't create extra money. B reserves zero point two BNB for C. C must accept. B's already-promised budget is no longer B's to spend."
     },
     {
       "index": 6,
-      "atMs": 51213,
-      "endMs": 57539,
-      "say": "Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B."
+      "atMs": 51701,
+      "endMs": 59015,
+      "say": "A tries to spend zero point two five BNB. But zero point four is already reserved for B. A only has zero point two left."
     },
     {
       "index": 7,
-      "atMs": 57539,
-      "endMs": 66984,
-      "say": "Refused. No matter which agent asks, spent plus reserved can never exceed what was granted."
+      "atMs": 59015,
+      "endMs": 68459,
+      "say": "Refused. No matter which agent asks, spent plus reserved can never exceed what was granted at any node."
     },
     {
       "index": 8,
-      "atMs": 66984,
-      "endMs": 77138,
-      "say": "Agent B tries the same trick one level down, spending money already promised to C. Same refusal."
+      "atMs": 68459,
+      "endMs": 78483,
+      "say": "B tries the same trick one level down. It wants to spend zero point two five against C's reservation. But only zero point two is available. Same refusal."
     },
     {
       "index": 9,
-      "atMs": 77138,
-      "endMs": 87429,
-      "say": "A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash."
+      "atMs": 78483,
+      "endMs": 88788,
+      "say": "A real spend inside remaining headroom works. A spends zero point one five BNB. You get a real transaction hash. No fake receipts."
     },
     {
       "index": 10,
-      "atMs": 87429,
-      "endMs": 95761,
-      "say": "Revoke Agent A's mandate. Every delegation beneath it dies at once."
+      "atMs": 88788,
+      "endMs": 97113,
+      "say": "Revoke A's mandate. Everything beneath it dies. B, C, future spending, remaining delegation. Revocation doesn't just stop B. It kills the whole subtree."
     },
     {
       "index": 11,
-      "atMs": 95761,
-      "endMs": 103943,
-      "say": "Agent B tries to spend again. The chain finds the revoked ancestor. Refused."
+      "atMs": 97113,
+      "endMs": 105302,
+      "say": "B tries to spend again. The contract walks B's lineage, finds the revoked ancestor, and rejects it. No spending after revocation."
     },
     {
       "index": 12,
-      "atMs": 103943,
-      "endMs": 110516,
-      "say": "Give agents bounded budgets. An agent can propose. It cannot authorize."
+      "atMs": 105302,
+      "endMs": 111878,
+      "say": "INTENTRA uses BNB Chain and Agent ID to make agent authority enforceable on-chain. Bounded budgets. Accepted delegation. Agents hiring agents. And revocation that takes down the whole tree. An agent can propose. It cannot authorize."
     }
   ],
-  "durationMs": 110516,
+  "durationMs": 111878,
   "scenes": [
     {
       "index": 0,
-      "atMs": 558,
-      "endMs": 11579,
-      "say": "Agent A gets zero point six BNB, proposing zero point four BNB to B."
+      "atMs": 188,
+      "endMs": 11541,
+      "say": "Unrestricted wallet access is dangerous. Agent A gets a zero point six BNB mandate, proposing a zero point four BNB delegation to B."
     },
     {
       "index": 1,
-      "atMs": 11579,
-      "endMs": 20901,
-      "say": "Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain."
+      "atMs": 11541,
+      "endMs": 20884,
+      "say": "With INTENTRA, nothing is spendable yet. A proposal isn't a grant. B has to accept on-chain before any budget goes live."
     },
     {
       "index": 2,
-      "atMs": 20901,
-      "endMs": 26086,
+      "atMs": 20884,
+      "endMs": 26090,
       "say": "So B tries to spend zero point zero five BNB anyway."
     },
     {
       "index": 3,
-      "atMs": 26086,
-      "endMs": 34416,
-      "say": "Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent."
+      "atMs": 26090,
+      "endMs": 34482,
+      "say": "Refused. The contract checks B's accepted status and the whole lineage, not a policy document. Nothing has been spent."
     },
     {
       "index": 4,
-      "atMs": 34416,
-      "endMs": 41995,
-      "say": "Agent B accepts. Now its bounded budget is live."
+      "atMs": 34482,
+      "endMs": 42174,
+      "say": "Once B accepts, its own bounded budget becomes active. B can spend inside what A reserved, but not outside it."
     },
     {
       "index": 5,
-      "atMs": 41995,
-      "endMs": 51213,
-      "say": "Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved."
+      "atMs": 42174,
+      "endMs": 51701,
+      "say": "B can hire C too. But hiring doesn't create extra money. B reserves zero point two BNB for C. C must accept. B's already-promised budget is no longer B's to spend."
     },
     {
       "index": 6,
-      "atMs": 51213,
-      "endMs": 57539,
-      "say": "Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B."
+      "atMs": 51701,
+      "endMs": 59015,
+      "say": "A tries to spend zero point two five BNB. But zero point four is already reserved for B. A only has zero point two left."
     },
     {
       "index": 7,
-      "atMs": 57539,
-      "endMs": 66984,
-      "say": "Refused. No matter which agent asks, spent plus reserved can never exceed what was granted."
+      "atMs": 59015,
+      "endMs": 68459,
+      "say": "Refused. No matter which agent asks, spent plus reserved can never exceed what was granted at any node."
     },
     {
       "index": 8,
-      "atMs": 66984,
-      "endMs": 77138,
-      "say": "Agent B tries the same trick one level down, spending money already promised to C. Same refusal."
+      "atMs": 68459,
+      "endMs": 78483,
+      "say": "B tries the same trick one level down. It wants to spend zero point two five against C's reservation. But only zero point two is available. Same refusal."
     },
     {
       "index": 9,
-      "atMs": 77138,
-      "endMs": 87429,
-      "say": "A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash."
+      "atMs": 78483,
+      "endMs": 88788,
+      "say": "A real spend inside remaining headroom works. A spends zero point one five BNB. You get a real transaction hash. No fake receipts."
     },
     {
       "index": 10,
-      "atMs": 87429,
-      "endMs": 95761,
-      "say": "Revoke Agent A's mandate. Every delegation beneath it dies at once."
+      "atMs": 88788,
+      "endMs": 97113,
+      "say": "Revoke A's mandate. Everything beneath it dies. B, C, future spending, remaining delegation. Revocation doesn't just stop B. It kills the whole subtree."
     },
     {
       "index": 11,
-      "atMs": 95761,
-      "endMs": 103943,
-      "say": "Agent B tries to spend again. The chain finds the revoked ancestor. Refused."
+      "atMs": 97113,
+      "endMs": 105302,
+      "say": "B tries to spend again. The contract walks B's lineage, finds the revoked ancestor, and rejects it. No spending after revocation."
     },
     {
       "index": 12,
-      "atMs": 103943,
-      "endMs": 110516,
-      "say": "Give agents bounded budgets. An agent can propose. It cannot authorize."
+      "atMs": 105302,
+      "endMs": 111878,
+      "say": "INTENTRA uses BNB Chain and Agent ID to make agent authority enforceable on-chain. Bounded budgets. Accepted delegation. Agents hiring agents. And revocation that takes down the whole tree. An agent can propose. It cannot authorize."
     }
   ]
 }

@@ -13,16 +13,16 @@ Style: Caption,Arial,40,&H00FFFFFF,&H000000FF,&H00101010,&HA0000000,0,0,0,0,100,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
-Dialogue: 0,0:00:00.908,0:00:11.982,Caption,,0,0,0,,Agent A gets zero point six BNB, proposing zero point four BNB to B.
-Dialogue: 0,0:00:11.929,0:00:18.254,Caption,,0,0,0,,Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain.
-Dialogue: 0,0:00:21.251,0:00:25.851,Caption,,0,0,0,,So B tries to spend zero point zero five BNB anyway.
-Dialogue: 0,0:00:26.436,0:00:33.561,Caption,,0,0,0,,Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent.
-Dialogue: 0,0:00:34.766,0:00:39.266,Caption,,0,0,0,,Agent B accepts. Now its bounded budget is live.
-Dialogue: 0,0:00:42.345,0:00:51.420,Caption,,0,0,0,,Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved.
-Dialogue: 0,0:00:51.563,0:00:57.713,Caption,,0,0,0,,Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B.
-Dialogue: 0,0:00:57.889,0:01:03.964,Caption,,0,0,0,,Refused. No matter which agent asks, spent plus reserved can never exceed what was granted.
-Dialogue: 0,0:01:07.333,0:01:13.683,Caption,,0,0,0,,Agent B tries the same trick one level down, spending money already promised to C. Same refusal.
-Dialogue: 0,0:01:17.488,0:01:25.088,Caption,,0,0,0,,A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash.
-Dialogue: 0,0:01:27.779,0:01:33.053,Caption,,0,0,0,,Revoke Agent A's mandate. Every delegation beneath it dies at once.
-Dialogue: 0,0:01:36.110,0:01:42.010,Caption,,0,0,0,,Agent B tries to spend again. The chain finds the revoked ancestor. Refused.
-Dialogue: 0,0:01:44.292,0:01:53.667,Caption,,0,0,0,,Give agents bounded budgets. An agent can propose. It cannot authorize.
+Dialogue: 0,0:00:00.538,0:00:11.613,Caption,,0,0,0,,Unrestricted wallet access is dangerous. Agent A gets a zero point six BNB mandate, proposing a zero point four BNB delegation to B.
+Dialogue: 0,0:00:11.891,0:00:18.216,Caption,,0,0,0,,With INTENTRA, nothing is spendable yet. A proposal isn't a grant. B has to accept on-chain before any budget goes live.
+Dialogue: 0,0:00:21.234,0:00:25.834,Caption,,0,0,0,,So B tries to spend zero point zero five BNB anyway.
+Dialogue: 0,0:00:26.440,0:00:33.565,Caption,,0,0,0,,Refused. The contract checks B's accepted status and the whole lineage, not a policy document. Nothing has been spent.
+Dialogue: 0,0:00:34.832,0:00:39.332,Caption,,0,0,0,,Once B accepts, its own bounded budget becomes active. B can spend inside what A reserved, but not outside it.
+Dialogue: 0,0:00:42.524,0:00:51.599,Caption,,0,0,0,,B can hire C too. But hiring doesn't create extra money. B reserves zero point two BNB for C. C must accept. B's already-promised budget is no longer B's to spend.
+Dialogue: 0,0:00:52.051,0:00:58.201,Caption,,0,0,0,,A tries to spend zero point two five BNB. But zero point four is already reserved for B. A only has zero point two left.
+Dialogue: 0,0:00:59.365,0:01:05.440,Caption,,0,0,0,,Refused. No matter which agent asks, spent plus reserved can never exceed what was granted at any node.
+Dialogue: 0,0:01:08.809,0:01:15.158,Caption,,0,0,0,,B tries the same trick one level down. It wants to spend zero point two five against C's reservation. But only zero point two is available. Same refusal.
+Dialogue: 0,0:01:18.833,0:01:26.433,Caption,,0,0,0,,A real spend inside remaining headroom works. A spends zero point one five BNB. You get a real transaction hash. No fake receipts.
+Dialogue: 0,0:01:29.137,0:01:34.412,Caption,,0,0,0,,Revoke A's mandate. Everything beneath it dies. B, C, future spending, remaining delegation. Revocation doesn't just stop B. It kills the whole subtree.
+Dialogue: 0,0:01:37.463,0:01:43.362,Caption,,0,0,0,,B tries to spend again. The contract walks B's lineage, finds the revoked ancestor, and rejects it. No spending after revocation.
+Dialogue: 0,0:01:45.652,0:01:55.027,Caption,,0,0,0,,INTENTRA uses BNB Chain and Agent ID to make agent authority enforceable on-chain. Bounded budgets. Accepted delegation. Agents hiring agents. And revocation that takes down the whole tree. An agent can propose. It cannot authorize.

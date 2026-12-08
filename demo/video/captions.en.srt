@@ -1,52 +1,52 @@
 1
-00:00:00,908 --> 00:00:11,982
-Agent A gets zero point six BNB, proposing zero point four BNB to B.
+00:00:00,538 --> 00:00:11,613
+Unrestricted wallet access is dangerous. Agent A gets a zero point six BNB mandate, proposing a zero point four BNB delegation to B.
 
 2
-00:00:11,929 --> 00:00:18,254
-Nothing is spendable yet. A delegation is only a proposal until Agent B accepts on-chain.
+00:00:11,891 --> 00:00:18,216
+With INTENTRA, nothing is spendable yet. A proposal isn't a grant. B has to accept on-chain before any budget goes live.
 
 3
-00:00:21,251 --> 00:00:25,851
+00:00:21,234 --> 00:00:25,834
 So B tries to spend zero point zero five BNB anyway.
 
 4
-00:00:26,436 --> 00:00:33,561
-Refused on-chain. The contract checks the whole delegation chain, not a policy document. And nothing has been spent.
+00:00:26,440 --> 00:00:33,565
+Refused. The contract checks B's accepted status and the whole lineage, not a policy document. Nothing has been spent.
 
 5
-00:00:34,766 --> 00:00:39,266
-Agent B accepts. Now its bounded budget is live.
+00:00:34,832 --> 00:00:39,332
+Once B accepts, its own bounded budget becomes active. B can spend inside what A reserved, but not outside it.
 
 6
-00:00:42,345 --> 00:00:51,420
-Agent B can hire another agent. It delegates zero point two BNB to Agent C. C accepts. But B's already-promised money is reserved.
+00:00:42,524 --> 00:00:51,599
+B can hire C too. But hiring doesn't create extra money. B reserves zero point two BNB for C. C must accept. B's already-promised budget is no longer B's to spend.
 
 7
-00:00:51,563 --> 00:00:57,713
-Agent A tries to spend zero point two five BNB. But zero point four is already reserved for B.
+00:00:52,051 --> 00:00:58,201
+A tries to spend zero point two five BNB. But zero point four is already reserved for B. A only has zero point two left.
 
 8
-00:00:57,889 --> 00:01:03,964
-Refused. No matter which agent asks, spent plus reserved can never exceed what was granted.
+00:00:59,365 --> 00:01:05,440
+Refused. No matter which agent asks, spent plus reserved can never exceed what was granted at any node.
 
 9
-00:01:07,333 --> 00:01:13,683
-Agent B tries the same trick one level down, spending money already promised to C. Same refusal.
+00:01:08,809 --> 00:01:15,158
+B tries the same trick one level down. It wants to spend zero point two five against C's reservation. But only zero point two is available. Same refusal.
 
 10
-00:01:17,488 --> 00:01:25,088
-A real spend inside remaining headroom works. Agent A spends zero point one five BNB. You get a real transaction hash.
+00:01:18,833 --> 00:01:26,433
+A real spend inside remaining headroom works. A spends zero point one five BNB. You get a real transaction hash. No fake receipts.
 
 11
-00:01:27,779 --> 00:01:33,053
-Revoke Agent A's mandate. Every delegation beneath it dies at once.
+00:01:29,137 --> 00:01:34,412
+Revoke A's mandate. Everything beneath it dies. B, C, future spending, remaining delegation. Revocation doesn't just stop B. It kills the whole subtree.
 
 12
-00:01:36,110 --> 00:01:42,010
-Agent B tries to spend again. The chain finds the revoked ancestor. Refused.
+00:01:37,463 --> 00:01:43,362
+B tries to spend again. The contract walks B's lineage, finds the revoked ancestor, and rejects it. No spending after revocation.
 
 13
-00:01:44,292 --> 00:01:53,667
-Give agents bounded budgets. An agent can propose. It cannot authorize.
+00:01:45,652 --> 00:01:55,027
+INTENTRA uses BNB Chain and Agent ID to make agent authority enforceable on-chain. Bounded budgets. Accepted delegation. Agents hiring agents. And revocation that takes down the whole tree. An agent can propose. It cannot authorize.
 
