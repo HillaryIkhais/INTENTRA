@@ -2,6 +2,11 @@
 require('@nomicfoundation/hardhat-toolbox')
 
 module.exports = {
+  etherscan: {
+    apiKey: {
+      bsc: process.env.BSCSCAN_API_KEY || '',
+    },
+  },
   solidity: {
     version: '0.8.20',
     settings: {

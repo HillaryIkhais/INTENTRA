@@ -1,7 +1,7 @@
 {
-  "name": "intentra-sdk",
+  "name": "intentra-bnb",
   "version": "0.1.0",
-  "description": "Transaction Compiler for AI Agents - Authority boundary for Binance Agent OS",
+  "description": "INTENTRA — recursive non-escalating authority for AI agents on BNB Chain + transaction compiler SDK",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -20,7 +20,12 @@
     "demo": "tsx src/demo.ts",
     "cli": "tsx src/cli.ts",
     "track-b": "tsx src/track-b-demo.ts",
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "test:hardhat": "hardhat test",
+    "test:sdk": "vitest run",
+    "paymaster:preflight": "npx hardhat run scripts/paymaster-preflight.js --network bscMainnet",
+    "paymaster:deploy": "npx hardhat run scripts/paymaster-deploy.js --network bscMainnet"
   },
   "keywords": [
     "binance",
@@ -51,7 +56,9 @@
     "@types/node": "^22.13.5",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.6"
+    "vitest": "^3.0.6",
+    "hardhat": "^2.22.0",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0"
   },
   "engines": {
     "node": ">=18.0.0"
