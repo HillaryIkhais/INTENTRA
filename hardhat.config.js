@@ -1,3 +1,5 @@
+require('dotenv').config({ quiet: true })
+
 /** @type import('hardhat/config').HardhatUserConfig */
 require('@nomicfoundation/hardhat-toolbox')
 

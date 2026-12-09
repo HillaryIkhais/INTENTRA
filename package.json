@@ -42,6 +42,7 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.7.0",
+    "dotenv": "^17.4.2",
     "open": "^10.1.0",
     "zod": "^3.24.2"
   },
@@ -54,12 +55,12 @@
     }
   },
   "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "@types/node": "^22.13.5",
+    "hardhat": "^2.22.0",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.6",
-    "hardhat": "^2.22.0",
-    "@nomicfoundation/hardhat-toolbox": "^5.0.0"
+    "vitest": "^3.0.6"
   },
   "engines": {
     "node": ">=18.0.0"

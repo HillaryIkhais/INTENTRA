@@ -33,3 +33,8 @@ packages/sdk/src/test-sdk.ts
 
 # Raw recording sidecars (final MP4 is demo/intentra-acceptance-demo.mp4)
 demo/video/
+
+# Local secrets
+.env
+.env.*
+!.env.example

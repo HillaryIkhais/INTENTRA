@@ -3,6 +3,8 @@
  * It never signs or broadcasts. `pm_isSponsorable` is a provider query;
  * Sponsorable must be EXPLICITLY true before any separate deployment attempt.
  */
+require("dotenv").config({ quiet: true });
+
 const hre = require("hardhat");
 const { ethers } = hre;
 
