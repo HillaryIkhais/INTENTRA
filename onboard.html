@@ -182,8 +182,8 @@
       // BNB Chain mainnet
       chainId: 56,
       rpcUrl: 'https://bsc-dataseed.binance.org',
-      // Set this to the deployed INTENTRA contract address after deployment
-      contractAddress: null,
+      // Deployed + source-verified INTENTRA contract (BNB mainnet, chain ID 56)
+      contractAddress: '0xfFb5509249492b08E64EE71971B6ceEe17DFeafE',
       // Official Binance Agent ID ERC-721 contract
       agentIdNft: '0x60b9262456de011f7d15a54cdd8c48baaa8b022f',
     };
@@ -290,11 +290,15 @@
 
       addrEl.textContent = CONFIG.contractAddress.slice(0, 6) + '…' + CONFIG.contractAddress.slice(-4);
       addrEl.className = 'text-xs mono text-[#e8eaed] truncate max-w-xs';
-      statusDot.className = 'w-2 h-2 rounded-full bg-[#4ade80]';
-      statusText.textContent = 'Contract deployed';
-      statusDetail.textContent = 'INTENTRA is live on BNB Chain mainnet.';
+      statusDot.className = 'w-2 h-2 rounded-full bg-[#fbbf24]';
+      statusText.textContent = 'Checking contract…';
+      statusDetail.textContent = 'Verifying chain, bytecode and contract owner.';
 
       try {
+        const chainId = await publicClient.getChainId();
+        if (chainId !== 56) throw new Error(`Wrong chain ID ${chainId}; expected BNB mainnet 56`);
+        const bytecode = await publicClient.getCode({ address: CONFIG.contractAddress });
+        if (!bytecode || bytecode === '0x') throw new Error('No bytecode at configured contract address');
         contractOwner = await publicClient.readContract({
           address: CONFIG.contractAddress,
           abi: INTENTRA_ABI,
@@ -306,13 +310,22 @@
           ? 'text-xs mono font-bold text-[#4ade80]'
           : 'text-xs mono font-bold text-[#22d3ee]';
 
+        statusDot.className = 'w-2 h-2 rounded-full bg-[#4ade80]';
+        statusText.textContent = 'Contract deployed + bytecode verified';
+        statusDetail.textContent = 'INTENTRA is live on BNB Chain mainnet; BscScan source verification confirmed separately.';
         // Show create-root and create-delegation only for owner
         document.getElementById('create-root-section').classList.toggle('hidden', !isOwner);
-        document.getElementById('create-delegation-section').classList.toggle('hidden', !isOwner);
+        // `delegate()` is called by a parent CAPABILITY's agent, not
+        // necessarily the contract owner. Show controls; contract enforces
+        // msg.sender == capabilities[parentId].agent. (Rendered here.)
+        document.getElementById('create-delegation-section').classList.remove('hidden');
         document.getElementById('contract-section').classList.remove('hidden');
       } catch (err) {
-        addLog('warn', `Could not read contract owner: ${err.message}`);
-        document.getElementById('contract-section').classList.remove('hidden');
+        addLog('warn', `Contract verification failed: ${err.message}`);
+        statusDot.className = 'w-2 h-2 rounded-full bg-[#f87171]';
+        statusText.textContent = 'Contract verification failed';
+        statusDetail.textContent = err.message;
+        document.getElementById('contract-section').classList.add('hidden');
       }
     }
 
@@ -404,7 +417,9 @@
           ],
         });
 
-        addLog('success', `Root authority created: ${hash}`);
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+        if (receipt.status !== 'success') throw new Error('grantRoot transaction reverted');
+        addLog('success', `Root authority created + receipt confirmed: ${hash}`);
         await refreshVault();
       } catch (err) {
         addLog('error', `Create root failed: ${err.message}`);
@@ -463,7 +478,9 @@
           ],
         });
 
-        addLog('success', `Delegation created: ${hash}`);
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+        if (receipt.status !== 'success') throw new Error('delegate transaction reverted');
+        addLog('success', `Delegation created + receipt confirmed: ${hash}`);
         await refreshVault();
       } catch (err) {
         addLog('error', `Create delegation failed: ${err.message}`);
@@ -497,7 +514,9 @@
           ],
         });
 
-        addLog('success', `Transfer executed: ${hash}`);
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+        if (receipt.status !== 'success') throw new Error('executeTransfer transaction reverted');
+        addLog('success', `Transfer executed + receipt confirmed: ${hash}`);
         await refreshVault();
       } catch (err) {
         addLog('error', `Execute transfer failed: ${err.message}`);
@@ -524,7 +543,9 @@
           args: [BigInt(capId), reason],
         });
 
-        addLog('success', `Revoked: ${hash}`);
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+        if (receipt.status !== 'success') throw new Error('revoke transaction reverted');
+        addLog('success', `Revoked + receipt confirmed: ${hash}`);
         await refreshVault();
       } catch (err) {
         addLog('error', `Revoke failed: ${err.message}`);
@@ -549,7 +570,9 @@
           args: [BigInt(delegationId)],
         });
 
-        addLog('success', `Delegation accepted: ${hash}`);
+        const receipt = await publicClient.waitForTransactionReceipt({ hash });
+        if (receipt.status !== 'success') throw new Error('acceptDelegation transaction reverted');
+        addLog('success', `Delegation accepted + receipt confirmed: ${hash}`);
       } catch (err) {
         addLog('error', `Accept delegation failed: ${err.message}`);
       }

@@ -1,6 +1,7 @@
 /** BNB Chain EOA Paymaster contract-creation deployment. NOT run by preflight. */
 const hre = require("hardhat");
 const { ethers } = hre;
+const { verifyDeployedContract } = require("./verify-existing");
 
 const DEFAULT_AGENT_ID_NFT = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
 const PAYMASTER_RPC_URL = process.env.PAYMASTER_RPC_URL || process.env.MEGAFUEL_RPC_URL || "https://bsc-megafuel.nodereal.io/";
@@ -99,7 +100,7 @@ async function main() {
   const ownerOnchain = await deployed.owner();
   if (ownerOnchain.toLowerCase() !== from.toLowerCase()) throw new Error("Onchain owner != intended deployer; do not proceed.");
 
-  await hre.run("verify:verify", { address, constructorArguments: [agentIdNFT] });
+  await verifyDeployedContract(address, [agentIdNFT], { creationTransactionHash: txHash });
   console.log(JSON.stringify({
     contractAddress: address,
     bscscanUrl: `https://bscscan.com/address/${address}#code`,

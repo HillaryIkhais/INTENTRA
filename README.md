@@ -19,6 +19,22 @@ who can **hire further agents**, with the entire financial commitment tree enfor
 
 `contracts/IntentraAuthority.sol` — Solidity on BNB Chain with Agent ID (ERC-721) integration.
 
+### BNB Smart Chain mainnet — deployed + source-verified
+
+- **Contract address:** `0xfFb5509249492b08E64EE71971B6ceEe17DFeafE`
+- **BscScan:** [contract + verified source](https://bscscan.com/address/0xfFb5509249492b08E64EE71971B6ceEe17DFeafE#code)
+- **Deployment transaction:** `0x143e8f85690ddf55d94b0f68e3449dbd659cda3614f3e1996d9565662e65d5cd`
+- **Transaction:** [BscScan deployment](https://bscscan.com/tx/0x143e8f85690ddf55d94b0f68e3449dbd659cda3614f3e1996d9565662e65d5cd)
+- **Chain ID:** `56`
+- **Contract owner / deployer:** `0x3bc5b3E07917DB69aa76e38f734Ab42B55dD45F6`
+- **Official constructor argument (`agentIdNFT`):** `0x60b9262456de011f7d15a54cdd8c48baaa8b022f`
+- **Source verification:** BscScan `checkverifystatus` = **Pass - Verified**; `getabi` + `getsourcecode` return verified source; Sourcify **exact_match** (creation + runtime). [Sourcify](https://repo.sourcify.dev/56/0xfFb5509249492b08E64EE71971B6ceEe17DFeafE)
+- **Compiler:** Solidity `0.8.20+commit.a1b79de6`, `evmVersion=paris`, optimizer **enabled, 50 runs**, `viaIR=true`.
+- **Transaction value:** `0`; **gas spent:** `0.0002178349 BNB`; no separate value transfer. Gas was paid by contract owner, not sponsored.
+- **Onboarding UI:** [`onboard.html`](onboard.html), `CONFIG.contractAddress` set to this address.
+
+No real Agent ID-holder workflow, Pioneer on-chain activity, or Innovation **30+ holder** activity is claimed beyond the verified contract deployment.
+
 - **Agent ID enforcement**: `grantRoot`, `delegate`, `executeTransfer`, `acceptDelegation` all verify
   `IERC721(agentIdNFT).balanceOf(agent) > 0` against the official Agent ID contract
   (`0x60b9262456de011f7d15a54cdd8c48baaa8b022f` on BNB mainnet).
@@ -42,10 +58,10 @@ The flow: owner grants root → agent A delegates → the child node reads **AWA
 
 | Real | Not done |
 | --- | --- |
-| Contract logic, deployed bytecode and authorization rules are identical on the local chain and on BNB Chain | The demo runs on a **local Hardhat node (chainId 31337)**, labelled as such on every screen — it is not BNB mainnet |
-| Every button sends a real signed transaction; refusals are real revert reasons | No BNB mainnet deployment yet: no funded deployer key in this environment |
-| Agent ID ownership is checked by `balanceOf` against the official ERC-721 | The local Agent ID is a stand-in contract; the mainnet check targets `0x60b9262456de011f7d15a54cdd8c48baaa8b022f` |
-| Budget reservation and transitive revocation verified by 39 passing tests | **0 of 30** real Agent ID holders have interacted with the submitted contract — the Innovation Award threshold is unmet |
+| `IntentraAuthority` deployed on BNB mainnet; deployed bytecode + source verified on BscScan + Sourcify; exact `owner`, `agentIdNFT`, contract-creation receipt + constructor verified | The recorded acceptance demo runs on a **local Hardhat node (chainId 31337)**, labelled as such — it is not presented as BNB mainnet activity |
+| Every local demo button sends a real signed transaction on local EVM; refusals are real revert reasons | No real Agent ID-holder mainnet workflow yet |
+| Agent ID ownership is checked by `balanceOf` against the official ERC-721 | The local Agent ID is a stand-in contract; mainnet constructor targets `0x60b9262456de011f7d15a54cdd8c48baaa8b022f` |
+| Budget reservation + transitive revocation verified by 39 passing tests | **0 of 30** real Agent ID holders have interacted with `0xfFb5509249492b08E64EE71971B6ceEe17DFeafE` — Innovation threshold unmet; Ecosystem Pioneer activity not yet recorded |
 
 ## Quick Start (Local Demo)
 

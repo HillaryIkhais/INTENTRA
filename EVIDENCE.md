@@ -24,7 +24,8 @@ Awards targeted: **Application Innovation Award** ($10,000) and **Ecosystem Pion
 - [x] Agent B attempts to spend 0.25 while 0.20 is reserved for C → **REVERTED**
 - [x] Owner revokes the root → descendants unusable
 - [x] Post-revocation spend is rejected
-- [ ] Transactions visible on BscScan — **not done.** The recorded run is on a local Hardhat node; no mainnet deployment exists yet.
+- [x] Mainnet deployment transaction visible + successful on BscScan; contract source verified. See §4.
+- [ ] **Real Agent ID-holder transactions on the mainnet contract — not done.** The recorded acceptance run above is local Hardhat only.
 
 ## 2. Recursive authority visualization
 
@@ -38,14 +39,81 @@ Awards targeted: **Application Innovation Award** ($10,000) and **Ecosystem Pion
 - [x] Root authority creation restricted to Agent ID holders (`balanceOf` check)
 - [x] Child Agent ID required for both delegation and acceptance
 - [x] Identity re-checked at grant, delegate, accept and execute
-- [ ] 30+ distinct Agent ID holders perform the team vault workflow — **0/30**. Blocked on distribution and on a mainnet deployment.
+- [ ] 30+ distinct Agent ID holders perform the team vault workflow — **0/30**. Blocked on real holder participation; contract itself is deployed + verified.
 
 ## 4. Onchain deployment
 
-- [ ] Contract deployed to BNB Chain — **not done.** No funded deployer key in this environment.
-- [ ] Source verified on BscScan — depends on deployment
-- [x] Deployment script and network config present (`scripts/deploy.js`, `hardhat.config.js`)
-- [x] Public GitHub repo
+- [x] **Contract deployed to BNB Smart Chain mainnet (chain ID 56).**
+- [x] **Source verified on BscScan + Sourcify.**
+- [x] Deployment script + verification tooling present (`scripts/deploy.js`, `scripts/verify-existing.js`, `hardhat.config.js`).
+- [x] Public GitHub repo; separate `audit/intentra-preflight` branch used.
+- [x] `onboard.html` `CONFIG.contractAddress` set to verified contract.
+
+### Confirmed mainnet deployment
+
+```text
+Contract address       : 0xfFb5509249492b08E64EE71971B6ceEe17DFeafE
+BscScan URL            : https://bscscan.com/address/0xfFb5509249492b08E64EE71971B6ceEe17DFeafE#code
+Deployment transaction : 0x143e8f85690ddf55d94b0f68e3449dbd659cda3614f3e1996d9565662e65d5cd
+Deployment tx URL      : https://bscscan.com/tx/0x143e8f85690ddf55d94b0f68e3449dbd659cda3614f3e1996d9565662e65d5cd
+Receipt status         : 1 / success
+Chain ID               : 56
+Block number           : 138281772
+Block timestamp        : 2026-12-09T05:21:40.000Z
+Deployer / owner       : 0x3bc5b3E07917DB69aa76e38f734Ab42B55dD45F6
+Recipient              : null (contract creation)
+Value                  : 0 wei
+Contract-creation bytecode + constructor confirmed
+Constructor argument   : 0x60b9262456de011f7d15a54cdd8c48baaa8b022f
+agentIdNFT() read      : 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F (same address; checksummed)
+owner() read           : 0x3bc5b3E07917DB69aa76e38f734Ab42B55dD45F6
+Deployed bytecode      : present
+Bytecode at address    : confirmed
+```
+
+### Verified compilation + verification
+
+```text
+Solidity               : 0.8.20
+Solidity long version  : 0.8.20+commit.a1b79de6
+Contract               : contracts/IntentraAuthority.sol:IntentraAuthority
+EVM version            : paris
+Optimizer              : enabled
+Optimizer runs         : 50
+viaIR                  : true
+Contract source        : MIT, open-source
+BscScan                : checkverifystatus = Pass - Verified
+BscScan getabi         : valid ABI returned
+BscScan getsourcecode  : verified source returned
+BscScan compiler       : v0.8.20+commit.a1b79de6
+BscScan optimizer runs : 50
+BscScan EVM            : paris
+Sourcify match         : exact_match
+Sourcify creationMatch : exact_match
+Sourcify runtimeMatch  : exact_match
+Sourcify URL           : https://repo.sourcify.dev/56/0xfFb5509249492b08E64EE71971B6ceEe17DFeafE
+Sourcify verificationId: 8e68498c-1132-4c12-bd2a-97fc9c9b9dfb
+```
+
+### Gas accounting (actual receipt)
+
+```text
+Gas limit              : 4,392,442
+Gas used               : 4,356,698
+gasPriceWei            : 50,000,000   (0.05 gwei)
+Actual gas paid wei    : 217,834,900,000,000
+Actual gas paid BNB    : 0.0002178349
+Contract value wei     : 0
+Contract value BNB     : 0
+Gas sponsorship        : none; contract owner paid gas directly
+```
+### Deployment conditions
+
+- Original failed `ContractFactory.deploy` attempt was rejected insufficient funds; **no transaction was created by it.**
+- Successful deployment used a **legacy type-0** contract-creation transaction, `to` omitted, `value=0`, actual `eth_estimateGas`, current `gasPrice`, no reduced `gasLimit`, `nonce`, `chainId=56`, actual compiled bytecode + constructor.
+- Deployment succeeded only after `balanceWei >= gasLimit × actualGasPrice + value`.
+- **Contract source was not changed.** Actual deployment optimizer is **`runs=50`, not 200**. Clean tests **39/39** + build + `npm ci`.
+- Failed BscScan legacy `api.bscscan.com` and BscScan HTML checks were not treated as success. Source verification was independently confirmed through BscScan API `checkverifystatus`, `getabi`, `getsourcecode`, Sourcify API v2, and `getCode`. BscScan web page itself was Cloudflare-blocked from automated fetch; no false screenshot claim.
 
 ## Invariants enforced by the contract
 
@@ -77,6 +145,7 @@ Awards targeted: **Application Innovation Award** ($10,000) and **Ecosystem Pion
 
 ## Honest gaps
 
-1. No BNB mainnet deployment and no BscScan verification.
-2. Zero real Agent ID holders have interacted with the contract.
-3. The demo chain is local, and the UI says so on every screen.
+1. Contract deployment + BscScan + Sourcify verification **done**; repository updates are on `audit/intentra-preflight`.
+2. Zero real Agent ID holders have interacted with `0xfFb5509249492b08E64EE71971B6ceEe17DFeafE`; 0/30 Innovation threshold; no Ecosystem Pioneer activity claimed yet.
+3. The recorded demo chain is local, and the UI says so; local transactions are not presented as BNB mainnet activity.
+4. No genuine mainnet grant → delegate → accept → legit execute → rejected overspend / parent spend → revoke workflow yet.

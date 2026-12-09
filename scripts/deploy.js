@@ -1,5 +1,6 @@
 const hre = require("hardhat");
 const { ethers } = hre;
+const { verifyDeployedContract } = require("./verify-existing");
 
 const DEFAULT_AGENT_ID_NFT = "0x60b9262456de011f7d15a54cdd8c48baaa8b022f";
 
@@ -85,11 +86,10 @@ async function main() {
   const bytecode = await ethers.provider.getCode(address);
   if (!bytecode || bytecode === "0x") throw new Error("No bytecode at returned contract address.");
 
-  const verification = await hre.run("verify:verify", {
-    address,
-    constructorArguments: [agentIdNFT],
+  const verification = await verifyDeployedContract(address, [agentIdNFT], {
+    creationTransactionHash: receipt.hash || deploymentTx.hash,
   });
-  console.log("BscScan verification result:", verification ?? "submitted (already verified or verified)");
+  console.log("BscScan + Sourcify verification result:", JSON.stringify(verification, null, 2));
   console.log("IntentraAuthority deployed to:", address);
   console.log("Owner / deployer:", deployer.address);
   console.log("Agent ID NFT contract:", agentIdNFT);
