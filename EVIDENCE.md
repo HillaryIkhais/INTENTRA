@@ -113,7 +113,7 @@ Gas sponsorship        : none; contract owner paid gas directly
 - Successful deployment used a **legacy type-0** contract-creation transaction, `to` omitted, `value=0`, actual `eth_estimateGas`, current `gasPrice`, no reduced `gasLimit`, `nonce`, `chainId=56`, actual compiled bytecode + constructor.
 - Deployment succeeded only after `balanceWei >= gasLimit × actualGasPrice + value`.
 - **Contract source was not changed.** Actual deployment optimizer is **`runs=50`, not 200**. Clean tests **39/39** + build + `npm ci`.
-- Failed BscScan legacy `api.bscscan.com` and BscScan HTML checks were not treated as success. Source verification was independently confirmed through BscScan API `checkverifystatus`, `getabi`, `getsourcecode`, Sourcify API v2, and `getCode`. BscScan web page itself was Cloudflare-blocked from automated fetch; no false screenshot claim.
+- Failed BscScan legacy `api.bscscan.com` and BscScan HTML checks were not treated as success. Source verification was independently confirmed through BscScan API `checkverifystatus`, `getabi`, `getsourcecode`, Sourcify API v2, and `getCode`. BscScan web page itself was Cloudflare-blocked from automated fetch; no false screenshot claim. `onboard.html` was rendered in a fresh session with live chain + bytecode + `owner`, `getVault`, address + Agent ID wiring; actual current vault output is zero.
 
 ## Invariants enforced by the contract
 

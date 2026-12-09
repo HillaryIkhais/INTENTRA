@@ -15,7 +15,7 @@
     "dist/**/*"
   ],
   "scripts": {
-    "build": "hardhat compile",
+    "build": "npx hardhat compile && node scripts/build-public.js",
     "prepublishOnly": "npm run build:sdk",
     "demo": "tsx src/demo.ts",
     "cli": "tsx src/cli.ts",

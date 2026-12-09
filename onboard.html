@@ -176,8 +176,11 @@
     </section>
   </main>
 
-  <script>
-    // Configuration - set these after deployment
+  <script type="module">
+    // Load Viem browser ESM + use the deployed INTENTRA contract (no redeploy).
+    import * as viem from 'https://esm.sh/viem@2.58.10';
+    window.viem = viem;
+
     const CONFIG = {
       // BNB Chain mainnet
       chainId: 56,
@@ -188,11 +191,11 @@
       agentIdNft: '0x60b9262456de011f7d15a54cdd8c48baaa8b022f',
     };
 
-    const AGENT_ID_ABI = [
+    const AGENT_ID_ABI = viem.parseAbi([
       'function balanceOf(address owner) view returns (uint256)',
-    ];
+    ]);
 
-    const INTENTRA_ABI = [
+    const INTENTRA_ABI = viem.parseAbi([
       'function owner() external view returns (address)',
       'function grantRoot(address agent, uint256 maxTotal, uint256 maxPerAction, string[] calldata allowedActions, string[] calldata allowedAssets, string[] calldata prohibitedActions, address[] calldata allowedRecipients, bool canDelegate, uint256 expiresAt) external returns (uint256)',
       'function delegate(uint256 parentId, address childAgent, uint256 maxTotal, uint256 maxPerAction, string[] calldata allowedActions, string[] calldata allowedAssets, string[] calldata prohibitedActions, address[] calldata allowedRecipients, bool canDelegate, uint256 expiresAt) external returns (uint256)',
@@ -202,16 +205,24 @@
       'function getVault() external view returns (uint256, uint256, uint256, uint256, uint256)',
       'function verifyAgentID(address agent) external view returns (bool)',
       'function getCapability(uint256 id) external view returns (uint256, uint256, uint256, address, uint256, uint256, uint256, uint256, uint256, bool, uint256, bool, bool, uint256)',
-    ];
+    ]);
 
     // State
     let walletClient, publicClient, currentAddress = null;
     let contractOwner = null;
 
     async function init() {
+      // Read-only contract checks do not require an injected wallet.
+      publicClient = window.viem.createPublicClient({
+        chain: { id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 } },
+        transport: window.viem.http(CONFIG.rpcUrl),
+      });
+
       if (!window.ethereum) {
         addLog('error', 'No Ethereum provider found. Please install MetaMask or another Web3 wallet.');
         document.getElementById('connect-btn').disabled = true;
+        await checkContractDeployed();
+        await refreshVault();
         return;
       }
 
@@ -231,6 +242,10 @@
         }
       } catch (e) {
         // Fall back to manual connection
+      }
+      if (!currentAddress) {
+        await checkContractDeployed();
+        await refreshVault();
       }
     }
 
@@ -255,6 +270,24 @@
         chain: { id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 } },
         transport: window.viem.custom(window.ethereum),
       });
+
+      // Require BNB Smart Chain mainnet; prompt the wallet to switch (no funds).
+      const currentChainId = await window.ethereum.request({ method: 'eth_chainId' });
+      if (Number(currentChainId) !== 56 && currentChainId !== '0x38') {
+        try {
+          await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+        } catch (err) {
+          if (err?.code === 4902) {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: '0x38', chainName: 'BNB Smart Chain', rpcUrls: [CONFIG.rpcUrl],
+                nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 }, blockExplorerUrls: ['https://bscscan.com'],
+              }],
+            });
+          } else { throw err; }
+        }
+      }
 
       publicClient = window.viem.createPublicClient({
         chain: { id: 56, name: 'BNB Chain', rpcUrls: { default: { http: [CONFIG.rpcUrl] } }, nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 } },
@@ -304,7 +337,7 @@
           abi: INTENTRA_ABI,
           functionName: 'owner',
         });
-        const isOwner = contractOwner.toLowerCase() === currentAddress.toLowerCase();
+        const isOwner = !!currentAddress && contractOwner.toLowerCase() === currentAddress.toLowerCase();
         roleBadge.textContent = isOwner ? 'OWNER' : 'Holder';
         roleBadge.className = isOwner
           ? 'text-xs mono font-bold text-[#4ade80]'
