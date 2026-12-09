@@ -15,8 +15,8 @@
     "dist/**/*"
   ],
   "scripts": {
-    "build": "tsc",
-    "prepublishOnly": "npm run build",
+    "build": "hardhat compile",
+    "prepublishOnly": "npm run build:sdk",
     "demo": "tsx src/demo.ts",
     "cli": "tsx src/cli.ts",
     "track-b": "tsx src/track-b-demo.ts",
@@ -25,7 +25,8 @@
     "test:hardhat": "hardhat test",
     "test:sdk": "vitest run",
     "paymaster:preflight": "npx hardhat run scripts/paymaster-preflight.js --network bscMainnet",
-    "paymaster:deploy": "npx hardhat run scripts/paymaster-deploy.js --network bscMainnet"
+    "paymaster:deploy": "npx hardhat run scripts/paymaster-deploy.js --network bscMainnet",
+    "build:sdk": "tsc"
   },
   "keywords": [
     "binance",
